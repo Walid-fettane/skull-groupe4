@@ -2,7 +2,7 @@ spring:
   application:
     name: ladder-service
   datasource:
-      url: jdbc:sqlite:${SKULL_DB_PATH:db/database.db}
+      url: jdbc:sqlite:ladder-service/src/main/resources/ladder.db
       driver-class-name: org.sqlite.JDBC
   jpa:
     show-sql: true
@@ -15,3 +15,9 @@ spring:
         dialect: org.hibernate.community.dialect.SQLiteDialect
 server:
   port: 8083
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -28,17 +29,14 @@ public class LadderService {
         this.partieRepository = partieRepository;
         this.participationRepository = participationRepository;
     }
-    public List<JoueurStatsDTO> getLeaderboard(){
-        return joueurRepository.findAllByOrderByNbVictoiresDesc()
-                .stream()
-                .map(j -> new JoueurStatsDTO(
-                j.getIdJoueur(),
-                j.getNbVictoires(),
-                j.getNbParties(),
-                j.getEmail()
-
-        ))
-                .collect(Collectors.toList());
+    @Transactional(readOnly = true)
+    public List<JoueurStatsDTO> getLeaderboard() {
+        return joueurRepository.findAll().stream()
+                .map(j -> new JoueurStatsDTO(j.getIdJoueur(), j.getNbVictoires(), j.getNbParties()))
+                .sorted(Comparator.comparingDouble(JoueurStatsDTO::getRatioVictoires).reversed()
+                        .thenComparing(Comparator.comparingLong(JoueurStatsDTO::getNbVictoires).reversed())
+                        .thenComparingLong(JoueurStatsDTO::getIdJoueur))
+                .toList();
     }
     @Transactional(readOnly = true)
     public Optional <List<HistoriqueDTO>> getHistoriqueByJoueur(Long idJoueur) {
@@ -103,21 +101,22 @@ public class LadderService {
 
         for (ParticipantDTO p : dto.participants()) {
             Joueur joueur = joueurRepository.findById(p.idJoueur())
-                    .orElseThrow(() -> new IllegalArgumentException("Joueur inconnu : " + p.idJoueur()));
-
-            Participation participation = new Participation();
-            participation.setPartie(partie);
-            participation.setJoueur(joueur);
-            participation.setScore(p.score());
-            participation.setVainqueur(p.vainqueur());
-            partie.getParticipations().add(participation);
+                    .orElseGet(() -> new Joueur(p.idJoueur()));
 
             joueur.setNbParties(joueur.getNbParties() + 1);
             if (p.vainqueur()) {
                 joueur.setNbVictoires(joueur.getNbVictoires() + 1);
             }
-        }
+            joueur = joueurRepository.save(joueur);
+            Participation participation = new Participation();
+            participation.setPartie(partie);
+            participation.setJoueur(joueur);
+            participation.setScore(p.score());
+            participation.setTuilesRestantes(p.tuilesRestantes());
+            participation.setVainqueur(p.vainqueur());
+            partie.getParticipations().add(participation);
 
+        }
         Partie saved = partieRepository.save(partie);
         return toDetailDTO(saved);
     }

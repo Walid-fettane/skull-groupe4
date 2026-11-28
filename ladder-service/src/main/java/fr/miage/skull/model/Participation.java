@@ -20,7 +20,7 @@ public class Participation {
     private int score;
     @Column(name = "est_gagnant")
     private boolean vainqueur;
-    @Column(name = "nbtuillesRestantes")
+    @Column(name = "nbTuilesRestantes")
     private int tuilesRestantes;
 
     public void setTuilesRestantes(int tuilesRestantes) {

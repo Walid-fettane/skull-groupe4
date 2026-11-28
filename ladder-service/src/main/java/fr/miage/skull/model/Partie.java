@@ -18,7 +18,7 @@ public class Partie{
     private LocalDateTime dateFin;
     @OneToMany(mappedBy = "partie", cascade = CascadeType.ALL,orphanRemoval = true)
     private List<Participation> participations = new ArrayList<>();
-    @Column(name = "gameServiceId")
+    @Column(name = "gameServiceId", unique = true)
     private Long gameServiceId;
     public Partie(){}
 

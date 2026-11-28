@@ -4,14 +4,12 @@ public class JoueurStatsDTO {
     private long idJoueur;
     private long nbVictoires;
     private long nbPartieJouees;
-    private String email;
     private double ratioVictoires;
 
-    public JoueurStatsDTO(Long idj , long nbVictoires, long nbPartieJouees, String email) {
+    public JoueurStatsDTO(Long idj , long nbVictoires, long nbPartieJouees) {
         this.idJoueur = idj;
         this.nbVictoires = nbVictoires;
         this.nbPartieJouees = nbPartieJouees;
-        this.email = email;
         this.ratioVictoires = nbPartieJouees > 0 ? (double) nbVictoires / nbPartieJouees : 0.0;
     }
 
@@ -27,9 +25,6 @@ public class JoueurStatsDTO {
         return nbPartieJouees;
     }
 
-    public String getEmail() {
-        return email;
-    }
 
     public double getRatioVictoires() {
         return ratioVictoires;

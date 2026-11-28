@@ -8,7 +8,6 @@ import java.util.List;
 
 @Repository
 public interface JoueurRepository  extends JpaRepository<Joueur, Long> {
-    List<Joueur> findAllByOrderByNbVictoiresDesc();
 
 
 }

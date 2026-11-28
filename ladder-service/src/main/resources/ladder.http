@@ -1,0 +1,172 @@
+
+@host = http://localhost:8083/api/v1
+
+
+
+### 1. Classement : 200, ordre attendu des idJoueur : 1, 3, 2, 5, 4
+GET {{host}}/ladder
+
+
+
+### 2. Historique du joueur 1 : 200, 3 parties (plus récente d'abord)
+GET {{host}}/historique/1
+
+### 3. Joueur inconnu : 404
+GET {{host}}/historique/999
+
+### 4. Id non numérique : 400
+GET {{host}}/historique/abc
+
+
+
+### 5. Détail de la partie 1 : 200, 3 participants
+GET {{host}}/historique/games/1
+
+### 6. Partie inconnue : 404
+GET {{host}}/historique/games/999
+
+
+
+### 7. Cas nominal : 201 (gameServiceId 201 pas encore utilisé)
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 201,
+  "idSalon": 3,
+  "participants": [
+    { "idJoueur": 1, "score": 150, "tuilesRestantes": 2, "vainqueur": true },
+    { "idJoueur": 2, "score": 60,  "tuilesRestantes": 0, "vainqueur": false },
+    { "idJoueur": 3, "score": 30,  "tuilesRestantes": 0, "vainqueur": false }
+  ]
+}
+
+### 8. Même partie renvoyée : 409 (déjà enregistrée)
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 201,
+  "idSalon": 3,
+  "participants": [
+    { "idJoueur": 1, "score": 150, "tuilesRestantes": 2, "vainqueur": true }
+  ]
+}
+
+### 9. Nouveau joueur (id 6, absent de la base) : 201, sa ligne de stats est créée
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 202,
+  "idSalon": 3,
+  "participants": [
+    { "idJoueur": 6, "score": 100, "tuilesRestantes": 1, "vainqueur": true },
+    { "idJoueur": 4, "score": 20,  "tuilesRestantes": 0, "vainqueur": false }
+  ]
+}
+
+### 10. Aucun vainqueur humain (une IA a gagné) : 201
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 203,
+  "idSalon": 4,
+  "participants": [
+    { "idJoueur": 2, "score": 10, "tuilesRestantes": 0, "vainqueur": false },
+    { "idJoueur": 5, "score": 5,  "tuilesRestantes": 0, "vainqueur": false }
+  ]
+}
+
+### 11. Vérifier ensuite le classement et l'historique du joueur 6
+GET {{host}}/ladder
+
+###
+GET {{host}}/historique/6
+
+
+
+### 12. Deux vainqueurs : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 301,
+  "idSalon": 1,
+  "participants": [
+    { "idJoueur": 1, "score": 100, "tuilesRestantes": 2, "vainqueur": true },
+    { "idJoueur": 2, "score": 90,  "tuilesRestantes": 1, "vainqueur": true }
+  ]
+}
+
+### 13. Vainqueur éliminé (0 tuile) : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 302,
+  "idSalon": 1,
+  "participants": [
+    { "idJoueur": 1, "score": 100, "tuilesRestantes": 0, "vainqueur": true },
+    { "idJoueur": 2, "score": 90,  "tuilesRestantes": 0, "vainqueur": false }
+  ]
+}
+
+### 14. Joueur en double : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 303,
+  "idSalon": 1,
+  "participants": [
+    { "idJoueur": 1, "score": 100, "tuilesRestantes": 2, "vainqueur": true },
+    { "idJoueur": 1, "score": 50,  "tuilesRestantes": 0, "vainqueur": false }
+  ]
+}
+
+### 15. Liste de participants vide : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 304,
+  "idSalon": 1,
+  "participants": []
+}
+
+### 16. Tuiles hors limites (5 > max 4) : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 305,
+  "idSalon": 1,
+  "participants": [
+    { "idJoueur": 1, "score": 100, "tuilesRestantes": 5, "vainqueur": true }
+  ]
+}
+
+### 17. Champ obligatoire manquant (idSalon) : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+{
+  "gameServiceId": 306,
+  "participants": [
+    { "idJoueur": 1, "score": 100, "tuilesRestantes": 2, "vainqueur": true }
+  ]
+}
+
+### 18. JSON invalide : 400
+POST {{host}}/historique/games
+Content-Type: application/json
+
+
+
+### 19. Content-Type non JSON : 415
+POST {{host}}/historique/games
+Content-Type: text/plain
+
+{"gameServiceId": 307, "idSalon": 1, "participants": []}
