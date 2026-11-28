@@ -1,6 +1,29 @@
 spring:
   application:
     name: player-service
+  datasource:
+    url: jdbc:sqlite:${SKULL_PLAYER_DB_PATH:player.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
 
 server:
   port: 8081
+
+application:
+  security:
+    jwt:
+      secret-key: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
+      expiration-ms: 3600000
+
+skull:
+  admin:
+    email: admin@skull.fr
+    mot-de-passe: admin123

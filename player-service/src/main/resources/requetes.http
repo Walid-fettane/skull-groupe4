@@ -1,0 +1,62 @@
+### 1. Inscription (201)
+POST http://localhost:8081/api/v1/joueurs
+Content-Type: application/json
+
+{"email": "alice@skull.fr", "motDePasse": "alice123"}
+
+### 2. Même email (409)
+POST http://localhost:8081/api/v1/joueurs
+Content-Type: application/json
+
+{"email": "alice@skull.fr", "motDePasse": "alice123"}
+
+### 3. Login joueur (200) :  @tokenJoueur
+POST http://localhost:8081/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "alice@skull.fr", "motDePasse": "alice123"}
+
+### 4. Login admin (200) :  @tokenAdmin
+POST http://localhost:8081/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "admin@skull.fr", "motDePasse": "admin123"}
+
+###
+@tokenJoueur = Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZUBza3VsbC5mciIsImlkSm91ZXVyIjoyLCJyb2xlcyI6WyJST0xFX0pPVUVVUiJdLCJpYXQiOjE3OTU4ODkwMzksImV4cCI6MTc5NTg5MjYzOX0.Co-yIgYCK6tPrwP4YS0ZgBn-gFG9uv0KrahWgmXEiPA
+@tokenAdmin = Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZUBza3VsbC5mciIsImlkSm91ZXVyIjoyLCJyb2xlcyI6WyJST0xFX0pPVUVVUiJdLCJpYXQiOjE3OTU4ODg5MjMsImV4cCI6MTc5NTg5MjUyM30.74wRuwgKf6U_5sgFP1yB9QDtI-HZxbPOvYMaglLYddU
+
+### 5. Mon profil (200)
+GET http://localhost:8081/api/v1/joueurs/2
+Authorization: {{tokenJoueur}}
+
+### 6. Sans jeton (401)
+GET http://localhost:8081/api/v1/joueurs/2
+
+### 7. Alice signale l'admin (201)
+POST http://localhost:8081/api/v1/signalements
+Authorization: {{tokenJoueur}}
+Content-Type: application/json
+
+{"idJoueurSignale": 1, "idPartie": 10, "raison": "Test de signalement"}
+
+### 8. Joueur sur une route admin (403)
+GET http://localhost:8081/api/v1/admin/signalements
+Authorization: {{tokenJoueur}}
+
+### 9. Admin : liste des signalements (200)
+GET http://localhost:8081/api/v1/admin/signalements
+Authorization: {{tokenAdmin}}
+
+### 10. Admin bannit Alice (200)
+PATCH http://localhost:8081/api/v1/admin/joueurs/2
+Authorization: {{tokenAdmin}}
+Content-Type: application/json
+
+{"statut": "BANNI"}
+
+### 11. Alice bannie essaie de se connecter (403)
+POST http://localhost:8081/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "alice@skull.fr", "motDePasse": "alice123"}

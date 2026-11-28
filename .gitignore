@@ -5,3 +5,4 @@ data/*
 *.iml
 .vscode/
 .env
+player.db
