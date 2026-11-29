@@ -7,6 +7,9 @@ services:
       dockerfile: player-service/Dockerfile
     ports:
       - "8081:8081"
+    environment:
+      JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
+      SKULL_PLAYER_DB_PATH: /app/data/player.db
     volumes:
       - ./data:/app/data
 
@@ -16,6 +19,13 @@ services:
       dockerfile: game-service/Dockerfile
     ports:
       - "8082:8082"
+    environment:
+      JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
+      SKULL_DB_PATH: /app/data/game.db
+      SKULL_LADDER_URL: http://ladder-service:8083
+    depends_on:
+      - ladder-service
+      - player-service
     volumes:
       - ./data:/app/data
 
@@ -25,6 +35,10 @@ services:
       dockerfile: ladder-service/Dockerfile
     ports:
       - "8083:8083"
+    environment:
+      JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
+      SKULL_LADDER_DB_PATH: /app/data/ladder.db
+      SKULL_LADDER_SQL_INIT: always
     volumes:
       - ./data:/app/data
 
@@ -34,5 +48,7 @@ services:
       dockerfile: market-service/Dockerfile
     ports:
       - "8084:8084"
+    environment:
+      JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
     volumes:
       - ./data:/app/data

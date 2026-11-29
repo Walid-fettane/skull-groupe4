@@ -23,6 +23,7 @@
         <module>game-service</module>
         <module>ladder-service</module>
         <module>market-service</module>
+        <module>client</module>
     </modules>
 
     <properties>

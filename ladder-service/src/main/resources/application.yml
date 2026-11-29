@@ -2,8 +2,12 @@ spring:
   application:
     name: ladder-service
   datasource:
-      url: jdbc:sqlite:ladder-service/src/main/resources/ladder.db
-      driver-class-name: org.sqlite.JDBC
+    url: jdbc:sqlite:${SKULL_LADDER_DB_PATH:ladder-service/src/main/resources/ladder.db}
+    driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+      mode: ${SKULL_LADDER_SQL_INIT:never}
+      schema-locations: classpath:ladder.sql
   jpa:
     show-sql: true
     hibernate:
@@ -20,4 +24,3 @@ application:
   security:
     jwt:
       secret-key: ${JWT_SECRET}
-
