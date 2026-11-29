@@ -295,4 +295,19 @@ public class LadderServiceTest {
         assertThat(p.getScore()).isEqualTo(100);
         assertThat(p.isVainqueur()).isTrue();
     }
+    @Test
+    void getLeaderboardDepartageParVictoiresPuisId() {
+        Joueur j1 = unJoueur(1L); j1.setNbVictoires(1); j1.setNbParties(2);
+        Joueur j2 = unJoueur(2L); j2.setNbVictoires(2); j2.setNbParties(4);
+        Joueur j3 = unJoueur(3L); j3.setNbVictoires(2); j3.setNbParties(4);
+        when(joueurRepository.findAll()).thenReturn(List.of(j3, j1, j2));
+
+        List<JoueurStatsDTO> res = ladderService.getLeaderboard();
+
+        assertThat(res).extracting(JoueurStatsDTO::getIdJoueur).containsExactly(2L, 3L, 1L);
+        assertThat(res.get(0).getNbVictoires()).isEqualTo(2);
+        assertThat(res.get(0).getNbPartieJouees()).isEqualTo(4);
+    }
+
+
 }

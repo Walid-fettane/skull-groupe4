@@ -257,4 +257,31 @@ class LadderTest {
                         .content(jsonFinPartie(1L, 100L, List.of(participant(1, 100, 2, true)))))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void enregistrerFinPartieRetourne400SiIdSalonManquant() throws Exception {
+        mockMvc.perform(post(BASE + "/historique/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"gameServiceId\":100,\"participants\":[" + participant(1, 100, 2, true) + "]}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(ladderService);
+    }
+
+    @Test
+    void enregistrerFinPartieRetourne400SiTuilesRestantesHorsLimites() throws Exception {
+        mockMvc.perform(post(BASE + "/historique/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonFinPartie(1L, 100L, List.of(participant(1, 100, 5, true)))))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(ladderService);
+    }
+
+    @Test
+    void enregistrerFinPartieRetourne400SiScoreNegatif() throws Exception {
+        mockMvc.perform(post(BASE + "/historique/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonFinPartie(1L, 100L, List.of(participant(1, -1, 2, true)))))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(ladderService);
+    }
 }
