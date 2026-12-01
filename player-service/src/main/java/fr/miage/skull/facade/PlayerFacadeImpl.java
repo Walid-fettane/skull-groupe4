@@ -52,7 +52,8 @@ public class PlayerFacadeImpl implements PlayerFacade {
                 new UsernamePasswordAuthenticationToken(dto.email(), dto.motDePasse()));
         Joueur joueur = joueurRepository.findByEmail(dto.email())
                 .orElseThrow(() -> new JoueurIntrouvableException(dto.email()));
-        return jwtService.generateToken(joueur);
+        return jwtService.generateToken(joueur.getEmail(), joueur.getId(),
+                List.of("ROLE_" + joueur.getRole().name()));
     }
 
     @Override

@@ -17,6 +17,12 @@ spring:
 server:
   port: 8082
 
+application:
+  security:
+    jwt:
+      # même clé que player-service (qui signe les jetons) ; surchargée par JWT_SECRET dans docker-compose
+      secret-key: ${JWT_SECRET:rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=}
+
 skull:
   ladder-service:
     url: ${SKULL_LADDER_URL:http://localhost:8083}

@@ -19,6 +19,7 @@
 
     <modules>
         <module>common/common-dto</module>
+        <module>common/common-security</module>
         <module>player-service</module>
         <module>game-service</module>
         <module>ladder-service</module>
@@ -39,6 +40,11 @@
             <dependency>
                 <groupId>fr.miage.skull</groupId>
                 <artifactId>common-dto</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>fr.miage.skull</groupId>
+                <artifactId>common-security</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

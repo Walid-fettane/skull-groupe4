@@ -8,6 +8,8 @@ import fr.miage.skull.service.SalonService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import fr.miage.skull.security.JoueurAuthentifie;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,14 +44,14 @@ public class SalonController {
     }
 
     @PostMapping("/{id}/joindre")
-    public ResponseEntity<SalonDTO> joindreSalon (@PathVariable Long id, @RequestParam Long idJoueur)
+    public ResponseEntity<SalonDTO> joindreSalon (@PathVariable Long id, @AuthenticationPrincipal JoueurAuthentifie joueur)
             throws ConfigurationPartieInvalideException, DebutDeLaPartieImpossibleException, GameNotFoundException {
-        return ResponseEntity.ok(salonService.joindreSalon(id,idJoueur));
+        return ResponseEntity.ok(salonService.joindreSalon(id, joueur.idJoueur()));
     }
 
     @DeleteMapping("/{id}/quitter")
-    public ResponseEntity<?> quitterSalon(@PathVariable Long id, @RequestParam Long idJoueur) {
-        boolean remplaceParAI= salonService.quitterSalon(id,idJoueur);
+    public ResponseEntity<?> quitterSalon(@PathVariable Long id, @AuthenticationPrincipal JoueurAuthentifie joueur) {
+        boolean remplaceParAI= salonService.quitterSalon(id, joueur.idJoueur());
         if(remplaceParAI){
             return ResponseEntity.ok("Joueur remplacé par IA");
         }
