@@ -5,10 +5,7 @@ import fr.miage.skull.CreerPartieDTO;
 import fr.miage.skull.GameStateDTO;
 import fr.miage.skull.RejoindrePartieDTO;
 import fr.miage.skull.SignalementDTO;
-import fr.miage.skull.exception.ConfigurationPartieInvalideException;
-import fr.miage.skull.exception.DebutDeLaPartieImpossibleException;
-import fr.miage.skull.exception.GameNotFoundException;
-import fr.miage.skull.exception.JoueurElimineException;
+import fr.miage.skull.exception.*;
 import fr.miage.skull.service.GameEngineService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -55,12 +52,7 @@ public class GameServiceController {
     public ResponseEntity<GameStateDTO> playMove(@AuthenticationPrincipal JoueurAuthentifie joueur,
                                                  @PathVariable Long gameId,
                                                  @Valid @RequestBody CoupDTO unCoup)
-            throws JoueurElimineException, GameNotFoundException {
+            throws JoueurElimineException, GameNotFoundException, DejaRevelerSesDisquesException {
         return ResponseEntity.ok(gameEngineService.jouerCoup(gameId, joueur.idJoueur().intValue(), unCoup));
-    }
-
-    @PostMapping("/{gameId}/signaler")
-    public ResponseEntity<Void> signaler(@Valid @RequestBody SignalementDTO signalementDTO, @PathVariable Long gameId){
-        return null;
     }
 }

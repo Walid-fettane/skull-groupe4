@@ -8,8 +8,6 @@ import fr.miage.skull.Phase;
 import fr.miage.skull.exception.*;
 import fr.miage.skull.model.joueur.IJoueur;
 
-import java.util.Map;
-
 public class Tour {
 
     private long tourId;
@@ -29,7 +27,7 @@ public class Tour {
     }
 
 
-    public void jouerCoup(int playerId, CoupDTO coup) {
+    public void jouerCoup(int playerId, CoupDTO coup) throws DejaRevelerSesDisquesException {
         valideCoup(playerId, coup);
 
         switch(coup.coupType()){
@@ -98,7 +96,7 @@ public class Tour {
         return this.enchere.getWinnerId()==playerId && this.phase == Phase.ENCHERE;
     }
 
-    public void reveler(int playerId, int playerTargetId) {
+    public void reveler(int playerId, int playerTargetId) throws DejaRevelerSesDisquesException {
         //On verifi la phase en cours
         if(phase!=Phase.REVELATION){
             throw new CoupNonAutoriseException();
@@ -111,6 +109,9 @@ public class Tour {
 
         //Si le joueur veut se révèler lui-même alors il révèle sa pile
         if(playerId==playerTargetId){
+            if(this.challenge.getARevelerSesDisques()){
+                throw new DejaRevelerSesDisquesException();
+            }
             this.challenge.revelerSaPile();
         } else {
             //Le joueur révèle un autre joueur

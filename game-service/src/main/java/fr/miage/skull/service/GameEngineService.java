@@ -4,13 +4,7 @@ import fr.miage.skull.CoupDTO;
 import fr.miage.skull.GameStateDTO;
 import fr.miage.skull.GameStatus;
 import fr.miage.skull.SignalementDTO;
-import fr.miage.skull.exception.AutoSignalementException;
-import fr.miage.skull.exception.ConfigurationPartieInvalideException;
-import fr.miage.skull.exception.DebutDeLaPartieImpossibleException;
-import fr.miage.skull.exception.GameNotFoundException;
-import fr.miage.skull.exception.JoueurElimineException;
-import fr.miage.skull.exception.JoueurNonDansPartieException;
-import fr.miage.skull.exception.SignalementIAException;
+import fr.miage.skull.exception.*;
 import fr.miage.skull.model.Game;
 import fr.miage.skull.model.joueur.IJoueur;
 import org.springframework.stereotype.Service;
@@ -29,6 +23,8 @@ public class GameEngineService {
     private final AtomicLong sequenceGame = new AtomicLong();
     private final GameCreation gameCreation;
     private final LadderClient ladderClient;
+    private final String urlPlayer = config("skull.player.url", "SKULL_PLAYER_URL", "http://localhost:8081");
+
 
     public GameEngineService(GameCreation gameCreation, LadderClient ladderClient) {
         this.gameCreation = gameCreation;
@@ -84,7 +80,7 @@ public class GameEngineService {
         return game.get().getEtatPourJoueurId(playerId);
     }
 
-    public GameStateDTO jouerCoup(long gameId, int playerId, CoupDTO coup) throws GameNotFoundException, JoueurElimineException {
+    public GameStateDTO jouerCoup(long gameId, int playerId, CoupDTO coup) throws GameNotFoundException, JoueurElimineException, DejaRevelerSesDisquesException {
         //On cherche la partie avec l'id renseigné
         Optional<Game> game = Optional.ofNullable(games.get(gameId));
         if(game.isEmpty()){
@@ -97,6 +93,8 @@ public class GameEngineService {
         return game.get().getEtatPourJoueurId(playerId);
     }
 
+    //Enlevé --> pas de besoin d'avoir dans le service les signalements, le client l'envoi direct au playerService
+    /*
     public void signaler(long gameId, int playerId, SignalementDTO signalement) throws GameNotFoundException {
         Optional<Game> game = Optional.ofNullable(games.get(gameId));
         if(game.isEmpty()){
@@ -122,8 +120,10 @@ public class GameEngineService {
             throw new SignalementIAException();
         }
 
+
         //Appel service signalement
-    }
+    }*/
+
 
     private void enregistrerSiPartieTerminee(Game game) {
         if (game.getStatus() != GameStatus.TERMINE || game.getIdSalon() == null) {
@@ -138,5 +138,13 @@ public class GameEngineService {
     private Game trouverPartie(long gameId) throws GameNotFoundException {
         return Optional.ofNullable(games.get(gameId))
                 .orElseThrow(GameNotFoundException::new);
+    }
+
+    private static String config(String propriete, String variable, String parDefaut) {
+        String valeur = System.getProperty(propriete);
+        if (valeur == null || valeur.isBlank()) {
+            valeur = System.getenv(variable);
+        }
+        return valeur == null || valeur.isBlank() ? parDefaut : valeur;
     }
 }

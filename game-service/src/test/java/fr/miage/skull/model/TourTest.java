@@ -4,10 +4,7 @@ import fr.miage.skull.CoupDTO;
 import fr.miage.skull.CoupType;
 import fr.miage.skull.DisqueType;
 import fr.miage.skull.Phase;
-import fr.miage.skull.exception.CoupNonAutoriseException;
-import fr.miage.skull.exception.DisqueIndisponibleException;
-import fr.miage.skull.exception.EnchereInvalideException;
-import fr.miage.skull.exception.PasLeTourDuJoueurException;
+import fr.miage.skull.exception.*;
 import fr.miage.skull.model.joueur.IJoueur;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -122,7 +119,7 @@ class TourTest {
     }
 
     @Test
-    void jouerCoupPlacerDisqueDelegueAuPlacement() {
+    void jouerCoupPlacerDisqueDelegueAuPlacement() throws DejaRevelerSesDisquesException {
         when(game.getJoueurParId(ALICE)).thenReturn(alice);
         when(alice.possedeDisqueType(DisqueType.FLEUR)).thenReturn(true);
 
@@ -133,7 +130,7 @@ class TourTest {
     }
 
     @Test
-    void jouerCoupEncherePasseDelegueALaPartie() {
+    void jouerCoupEncherePasseDelegueALaPartie() throws DejaRevelerSesDisquesException {
         tour.setPhase(Phase.ENCHERE);
 
         tour.jouerCoup(ALICE, new CoupDTO(CoupType.ENCHERE_PASSE, DisqueType.FLEUR, 1, 1, ALICE));
@@ -298,7 +295,7 @@ class TourTest {
     }
 
     @Test
-    void revelerSaProprePileQuiAtteintLObjectifGagneLeChallenge() {
+    void revelerSaProprePileQuiAtteintLObjectifGagneLeChallenge() throws DejaRevelerSesDisquesException {
         when(game.getJoueurParId(ALICE)).thenReturn(alice);
         when(game.getListeJoueurs()).thenReturn(List.of(alice, bob));
         when(alice.getNbDisquePile()).thenReturn(1);
@@ -316,7 +313,7 @@ class TourTest {
     }
 
     @Test
-    void revelerSaPilePendantUnChallengeEnCoursPasseAuCoupSuivant() {
+    void revelerSaPilePendantUnChallengeEnCoursPasseAuCoupSuivant() throws DejaRevelerSesDisquesException {
         when(game.getJoueurParId(ALICE)).thenReturn(alice);
         when(game.getListeJoueurs()).thenReturn(List.of(alice, bob));
         when(alice.getNbDisquePile()).thenReturn(1);
@@ -335,7 +332,7 @@ class TourTest {
     }
 
     @Test
-    void revelerUnSkullChezUnAutreJoueurPerdLeChallenge() {
+    void revelerUnSkullChezUnAutreJoueurPerdLeChallenge() throws DejaRevelerSesDisquesException {
         when(game.getJoueurParId(ALICE)).thenReturn(alice);
         when(game.getListeJoueurs()).thenReturn(List.of(alice, bob));
         when(alice.getNbDisquePile()).thenReturn(1);
@@ -377,7 +374,7 @@ class TourTest {
     }
 
     @Test
-    void enleverDisqueSupprimeLeDisqueChoisiChezLeProprietaire() {
+    void enleverDisqueSupprimeLeDisqueChoisiChezLeProprietaire() throws DejaRevelerSesDisquesException {
         tour.setPhase(Phase.FIN_CHALLENGE);
         when(game.getdFinChallenge()).thenReturn(new DisqueFinChallenge(List.of(new Disque(DisqueType.SKULL)), ALICE));
         when(game.getJoueurParId(ALICE)).thenReturn(alice);

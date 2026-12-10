@@ -90,4 +90,8 @@ public class Challenge {
     public int getPlayerChallengerId(){
         return this.playerChallengerId;
     }
+
+    public boolean getARevelerSesDisques(){
+        return aReveleSaPile;
+    }
 }

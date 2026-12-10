@@ -160,4 +160,9 @@ public class GameExceptionHandler {
     public ProblemDetail handleJoueurSignalePasDansLaPartieException(JoueurSignalePasDansLaPartie e){
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Le joueur que vous avez signalé n'est pas dans votre partie !");
     }
+
+    @ExceptionHandler(DejaRevelerSesDisquesException.class)
+    public ProblemDetail handleDejaRevelerSesDisquesException(DejaRevelerSesDisquesException e){
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Vous avez déjà retourné vos disques");
+    }
 }

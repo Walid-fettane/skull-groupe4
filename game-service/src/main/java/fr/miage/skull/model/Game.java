@@ -76,7 +76,7 @@ public class Game {
         this.jouerCoupsIA();
     }
 
-    public void jouerCoup(CoupDTO coup, int playerId) throws JoueurElimineException {
+    public void jouerCoup(CoupDTO coup, int playerId) throws JoueurElimineException, DejaRevelerSesDisquesException {
         valideJoueur(playerId);
         if(tour != null){
             tour.jouerCoup(playerId, coup);
@@ -345,7 +345,7 @@ public class Game {
         try {
             //On joue un coup trouvé par l'IA
             this.tour.jouerCoup(ia.getId(), genererCoupIA(ia));
-        } catch (RuntimeException e){
+        } catch (RuntimeException | DejaRevelerSesDisquesException e){
             if(this.tour.getPhase()==Phase.ENCHERE){
                 this.tour.encherePasse(ia.getId());
             } else {
