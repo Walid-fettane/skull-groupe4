@@ -37,6 +37,13 @@ public class SecurityCommonConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/joueurs").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        // Ajout Walid (17/12) : pages d'erreur et Swagger ouverts,
+                        // sinon une erreur 400 ressort en 401 et Swagger demande un jeton
+                        .requestMatchers("/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // Ajout Walid (17/12) : routes /admin réservées au rôle ADMIN,
+                        // sinon n'importe quel joueur avec un jeton valide pouvait bannir.
+                        // Placée avant anyRequest() : Spring applique la première règle qui correspond.
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
