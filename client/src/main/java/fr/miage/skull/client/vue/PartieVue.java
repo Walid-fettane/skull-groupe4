@@ -87,6 +87,7 @@ public class PartieVue {
         polling.play();
     }
 
+    /** Branche chaque bouton sur son action et les range dans la colonne de droite. */
     private void construireActions() {
         poserFleur.setOnAction(e -> jouer("PLACER_DISQUE", "FLEUR", 1, 1, 1));
         poserCrane.setOnAction(e -> jouer("PLACER_DISQUE", "SKULL", 1, 1, 1));
@@ -126,6 +127,7 @@ public class PartieVue {
 
     // ---------- mise à jour de l'affichage ----------
 
+    /** Appelée toutes les 1,5 s : demande le salon (en attente) ou la partie (commencée). */
     private void rafraichir() {
         if (idGame == null) {
             Ui.executer(() -> api.getSalon(idSalon), this::afficherSalon, this::afficherErreur);
@@ -151,8 +153,12 @@ public class PartieVue {
         quitter.setText("Quitter le salon");
     }
 
+    /** Met à jour tout l'écran avec l'état de la partie envoyé par le GameService. */
     private void afficherEtat(JsonNode nouvelEtat) {
+        // on garde l'enchère d'avant pour la comparer à la nouvelle
+        int ancienneEnchere = etat == null ? 0 : etat.path("enchereEnCours").asInt();
         etat = nouvelEtat;
+        int enchereActuelle = etat.path("enchereEnCours").asInt();
         long moi = api.getSession().idJoueur();
         String statut = etat.path("status").asText();
         String phase = etat.path("statusCoup").asText("");
@@ -160,6 +166,7 @@ public class PartieVue {
         boolean enCours = "EN_COURS".equals(statut);
         boolean monTour = enCours && courant == moi;
 
+        // le texte en haut de l'écran
         titre.setText("Partie " + idGame + (monTour ? " - à vous de jouer !" : ""));
         JsonNode mesDisques = etat.path("mesDisques");
         StringBuilder texte = new StringBuilder()
@@ -169,6 +176,7 @@ public class PartieVue {
                 .append("\nMes disques en main : ").append(mesDisques.path("nbDisquesEnMain").asInt())
                 .append(mesDisques.path("possedeSkull").asBoolean() ? " (dont le crâne)" : " (plus de crâne)");
         if ("TERMINE".equals(statut)) {
+            // partie finie : on affiche le vainqueur et on arrête d'interroger le serveur
             long vainqueur = etat.path("vainqueurId").asLong(-1);
             texte.append("\nPartie terminée - vainqueur : ")
                     .append(vainqueur == moi ? "vous !" : nomJoueur(vainqueur));
@@ -182,6 +190,7 @@ public class PartieVue {
         afficherJoueurs(moi, courant);
         mettreAJourChoix(moi);
 
+        // on désactive tout, puis on active seulement les boutons utiles pour cette phase
         activerCoups(false);
         if (monTour) {
             switch (phase) {
@@ -207,8 +216,12 @@ public class PartieVue {
                 default -> { }
             }
         }
-        if (enCours && etat.path("enchereEnCours").asInt() > 0) {
-            enchere.getValueFactory().setValue(Math.max(enchere.getValue(), etat.path("enchereEnCours").asInt() + 1));
+        if (enchereActuelle < ancienneEnchere) {
+            // l'enchère a baissé : c'est une nouvelle manche, on remet le champ au minimum
+            enchere.getValueFactory().setValue(enchereActuelle + 1);
+        } else if (enCours && enchereActuelle > 0) {
+            // même manche : on propose au moins 1 de plus que l'enchère en cours
+            enchere.getValueFactory().setValue(Math.max(enchere.getValue(), enchereActuelle + 1));
         }
     }
 
@@ -333,6 +346,7 @@ public class PartieVue {
 
     // ---------- actions ----------
 
+    /** Envoie un coup au GameService, puis affiche le nouvel état (ou l'erreur). */
     private void jouer(String coup, String disque, int slot, int nb, long cible) {
         activerCoups(false);
         Ui.executer(() -> api.jouerCoup(idGame, coup, disque, slot, nb, cible),
@@ -343,6 +357,7 @@ public class PartieVue {
                 this::afficherErreur);
     }
 
+    /** Envoie un signalement au PlayerService. */
     private void signaler() {
         Cible cible = cibleSignalement.getValue();
         if (idGame == null || cible == null) {
@@ -364,6 +379,7 @@ public class PartieVue {
                 this::afficherErreur);
     }
 
+    /** Quitte la partie et revient au tableau de bord. */
     private void quitter() {
         boolean termine = etat != null && "TERMINE".equals(etat.path("status").asText());
         if (termine) {

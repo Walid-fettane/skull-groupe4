@@ -23,6 +23,56 @@ On a découpé le projet en 5 parties : PlayerService, GameService pour les salo
 
 Pour chaque lot, on rendra une description de ce qu'on a fait, un plan de tests et le rapport des tests.
 
+## Lancer le projet
+
+Il faut Docker pour les services, et Java 21 + Maven pour le client.
+
+### 1. Les services
+
+À la racine du projet :
+
+```
+docker compose up --build
+```
+
+Le premier lancement est long, car Maven télécharge les dépendances. Les services sont prêts quand chacun affiche `Started ...Application`.
+
+| Service | Adresse | Rôle |
+|---|---|---|
+| player-service | http://localhost:8081 | inscription, connexion, signalements, administration |
+| game-service | http://localhost:8082 | salons, moteur de jeu et IA |
+| ladder-service | http://localhost:8083 | classement et historique |
+| market-service | http://localhost:8084 | marketplace |
+
+Les bases SQLite sont dans le dossier `data/`, elles restent donc après un arrêt.
+
+- Arrêter : `docker compose down`
+- Repartir de zéro : arrêter, puis supprimer le dossier `data/`
+
+### 2. Le client JavaFX
+
+Dans un autre terminal, à la racine du projet :
+
+```
+mvn -pl client javafx:run
+```
+
+Ou avec le JAR :
+
+```
+mvn -pl client package
+java -jar client/target/skull-client.jar
+```
+
+Pour jouer seul, créer une partie de 3 joueurs dont 2 IA : elle démarre tout de suite.
+Pour jouer à plusieurs sur le même ordinateur, lancer plusieurs clients.
+
+### 3. Compte administrateur
+
+Il est créé au premier démarrage :
+
+- email : `admin@skull.fr`
+- mot de passe : `admin123`
 
 ## Base de données
 

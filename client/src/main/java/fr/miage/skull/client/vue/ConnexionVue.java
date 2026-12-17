@@ -15,12 +15,14 @@ import javafx.scene.layout.VBox;
 /** Écran de connexion et d'inscription (PlayerService). */
 public class ConnexionVue {
 
+    // VBox : les éléments sont rangés de haut en bas, avec 12 pixels d'écart
     private final VBox racine = new VBox(12);
 
     public ConnexionVue(SkullClientApp app, ApiClient api) {
         Label titre = new Label("Skull");
         titre.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
 
+        // les deux champs de saisie
         TextField email = new TextField();
         email.setPromptText("Email");
         email.setMaxWidth(280);
@@ -29,24 +31,33 @@ public class ConnexionVue {
         motDePasse.setMaxWidth(280);
 
         Button connexion = new Button("Se connecter");
-        connexion.setDefaultButton(true);
+        connexion.setDefaultButton(true); // la touche Entrée clique sur ce bouton
         Button inscription = new Button("Créer un compte");
-        Label message = new Label();
+        Label message = new Label(); // affiche les infos et les erreurs
 
+        // clic sur "Se connecter"
         connexion.setOnAction(e -> {
             if (!champsRemplis(email, motDePasse, message)) {
                 return;
             }
             Ui.info(message, "Connexion...");
+            // si ça marche on va au tableau de bord, sinon on affiche l'erreur
             Ui.executer(() -> api.connecter(email.getText().trim(), motDePasse.getText()),
                     session -> app.afficherTableauDeBord(),
                     ex -> Ui.erreur(message, ex.getMessage()));
         });
 
+        // clic sur "Créer un compte"
         inscription.setOnAction(e -> {
             if (!champsRemplis(email, motDePasse, message)) {
                 return;
             }
+            // on vérifie la forme de l'email : du texte, un @, puis du texte, sans espace
+            if (!email.getText().trim().matches("[^@\\s]+@[^@\\s]+")) {
+                Ui.erreur(message, "L'email n'est pas valide (exemple : nom@domaine.fr)");
+                return; // on s'arrête ici, rien n'est envoyé au serveur
+            }
+            // tout est bon : on demande au PlayerService de créer le compte
             Ui.executer(() -> {
                         api.inscrire(email.getText().trim(), motDePasse.getText());
                         return null;
@@ -55,6 +66,7 @@ public class ConnexionVue {
                     ex -> Ui.erreur(message, ex.getMessage()));
         });
 
+        // on place tout dans la page, centré
         HBox boutons = new HBox(10, connexion, inscription);
         boutons.setAlignment(Pos.CENTER);
         racine.getChildren().addAll(titre, email, motDePasse, boutons, message);
@@ -62,6 +74,7 @@ public class ConnexionVue {
         racine.setPadding(new Insets(40));
     }
 
+    /** Vérifie que les deux champs sont remplis, sinon affiche une erreur. */
     private boolean champsRemplis(TextField email, PasswordField motDePasse, Label message) {
         if (email.getText().isBlank() || motDePasse.getText().isBlank()) {
             Ui.erreur(message, "Email et mot de passe obligatoires");
