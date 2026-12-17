@@ -90,4 +90,9 @@ public class JoueurIA extends AbstractJoueur {
         }
         return null;
     }
+
+    public JoueurIA(IJoueur ancien) {
+        super(ancien.getId(), "IA " + ancien.getUsername());
+        reprendreEtat(ancien);
+    }
 }

@@ -187,6 +187,12 @@ public class AbstractJoueur implements IJoueur {
         return this.rand;
     }
 
-
+    protected void reprendreEtat(IJoueur ancien) {
+        this.disqueMain = ancien.getDisqueMain();
+        this.disquePile = ancien.getDisquePile();
+        this.nbVictoire = ancien.getNbVictoire();
+        this.elimine = ancien.estElimine();
+        this.skinId = ancien.getskinId();
+    }
 
 }

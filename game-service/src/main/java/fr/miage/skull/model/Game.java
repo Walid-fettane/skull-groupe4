@@ -5,7 +5,6 @@ import fr.miage.skull.*;
 import fr.miage.skull.exception.*;
 import fr.miage.skull.mapper.Mapper;
 import fr.miage.skull.model.joueur.IJoueur;
-import fr.miage.skull.model.joueur.Joueur;
 import fr.miage.skull.model.joueur.JoueurIA;
 
 import java.util.ArrayList;
@@ -35,9 +34,30 @@ public class Game {
     private final int nbJoueursMax;
     private int vainqueurId = -1;
     private Long idSalon;
-
     //tableau des ids des joueurs ayant passé l'enchère dans le tour courrant
     private List<Integer> playerIdEncherePasse;
+
+    private final List<Integer> joueursExpulsesIds = new ArrayList<>();
+    private final List<ParticipantDTO> participantsExpulses = new ArrayList<>();
+
+    private static final long DUREE_TOUR_MS = 15_000;
+    private long finTourMs;
+
+
+    private void expulserSiTempsEcoule() {
+        if (this.status != GameStatus.EN_COURS || this.tour == null) {
+            return;
+        }
+        if (System.currentTimeMillis() < this.finTourMs || getJoueurCourant() instanceof JoueurIA) {
+            return;
+        }
+        expulserJoueurInactif(getJoueurCourant());
+        jouerCoupsIA();
+    }
+
+    private void relancerChrono() {
+        this.finTourMs = System.currentTimeMillis() + DUREE_TOUR_MS;
+    }
 
     public Game(List<IJoueur> listeJoueurs, int nbJoueursMax) {
         this.listeJoueurs = new ArrayList<>(listeJoueurs);
@@ -74,12 +94,15 @@ public class Game {
         this.playerIdEncherePasse = new ArrayList<>();
         this.setJoueurCourant(listeJoueurs.getFirst().getId());
         this.jouerCoupsIA();
+        this.finTourMs = System.currentTimeMillis() + DUREE_TOUR_MS;
     }
 
     public void jouerCoup(CoupDTO coup, int playerId) throws JoueurElimineException, DejaRevelerSesDisquesException {
+        expulserSiTempsEcoule();
         valideJoueur(playerId);
         if(tour != null){
             tour.jouerCoup(playerId, coup);
+            relancerChrono();
             jouerCoupsIA();
         }
     }
@@ -99,8 +122,7 @@ public class Game {
     }
 
     public void valideJoueurDansLaPartie(int playerId){
-        IJoueur joueur = getJoueurParId(playerId);
-        if(joueur == null){
+        if(!estJoueur(playerId)){
             throw new JoueurNonDansPartieException();
         }
     }
@@ -211,6 +233,9 @@ public class Game {
     }
 
     public GameStateDTO getEtatPourJoueurId(int playerId) {
+        expulserSiTempsEcoule(); //On le met là car on n'a pas de timer
+        //C'est plus simple étant donné que cette méthode devrait être appelé toutes les 1,5 secondes
+        //Par tous les joueurs de la partie, donc on peut checker très souvent
         valideJoueurDansLaPartie(playerId);
         Phase phase = this.tour == null ? null : this.tour.getPhase();
         int enchereEnCours = this.tour == null ? 0 : this.tour.getEnchereEnCours();
@@ -236,14 +261,15 @@ public class Game {
     }
 
     public FinPartieDTO getFinPartieDTO() {
-        List<ParticipantDTO> participants = this.listeJoueurs.stream()
+        List<ParticipantDTO> participants = new ArrayList<>(this.listeJoueurs.stream()
                 .filter(joueur -> !joueur.estIA())
                 .map(joueur -> new ParticipantDTO(
                         (long) joueur.getId(),
                         joueur.getNbVictoire(),
                         joueur.getNbDisquesMain() + joueur.getNbDisquePile(),
                         joueur.getId() == this.vainqueurId))
-                .toList();
+                .toList());
+        participants.addAll(this.participantsExpulses); //Ne pas oublié les participants expulsé...
         return new FinPartieDTO(this.id, this.idSalon, participants);
     }
 
@@ -252,7 +278,8 @@ public class Game {
     }
 
     public boolean estJoueur(int playerId) {
-        return this.listeJoueurs.stream().anyMatch(x -> x.getId()==playerId);
+        return !this.joueursExpulsesIds.contains(playerId)
+                && this.listeJoueurs.stream().anyMatch(x -> x.getId()==playerId);
     }
 
     public IJoueur getJoueurParId(Integer playerId) {
@@ -319,6 +346,7 @@ public class Game {
     private void setJoueurCourant(int playerId){
         this.indexJoueurCourant = indexDuJoueur(playerId);
         this.idJoueurCourant = playerId;
+        relancerChrono();
     }
 
     private int indexDuJoueur(int playerId){
@@ -460,5 +488,18 @@ public class Game {
         }
 
         return retourAttendu;
+    }
+
+    private void expulserJoueurInactif(IJoueur joueur) {
+        this.participantsExpulses.add(new ParticipantDTO(
+                (long) joueur.getId(),
+                joueur.getNbVictoire(),
+                joueur.getNbDisquesMain() + joueur.getNbDisquePile(),
+                false));
+        this.joueursExpulsesIds.add(joueur.getId());
+        this.listeJoueurs.set(indexDuJoueur(joueur.getId()), new JoueurIA(joueur));
+        if (this.listeJoueurs.stream().allMatch(IJoueur::estIA)) {
+            finirJeu(-1);
+        }
     }
 }
