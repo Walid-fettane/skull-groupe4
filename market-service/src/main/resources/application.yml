@@ -1,6 +1,30 @@
 spring:
   application:
     name: market-service
+  datasource:
+    url: jdbc:sqlite:${SKULL_MARKET_DB_PATH:market.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite n'accepte qu'un seul écrivain à la fois
+      maximum-pool-size: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Hibernate crée les tables tout seul à partir des @Entity
+      ddl-auto: update
+    properties:
+      hibernate:
+        # traduit le SQL pour SQLite
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+        # garde l'id en première colonne : sinon SQLite ne le génère plus (achat introuvable)
+        column_ordering_strategy: legacy
 
 server:
   port: 8084
+
+application:
+  security:
+    jwt:
+      # même clé que les autres services
+      secret-key: ${JWT_SECRET:rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=}
+      expiration-ms: 3600000

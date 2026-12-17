@@ -1,0 +1,44 @@
+### 1. Login sur le PlayerService (port 8081) : on garde le jeton
+POST http://localhost:8081/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "admin@skull.fr", "motDePasse": "admin123"}
+
+> {% client.global.set("jeton", response.body); %}
+
+### 2. Catalogue des apparences (200)
+GET http://localhost:8084/api/v1/apparences
+Authorization: {{jeton}}
+Accept: application/json
+
+### 3. Seulement les apparences à acheter (200)
+GET http://localhost:8084/api/v1/apparences?statut=VERROUILLEE
+Authorization: {{jeton}}
+
+### 4. Catalogue sans jeton (401)
+GET http://localhost:8084/api/v1/apparences
+
+### 5. Commencer l'achat de l'apparence 2 (201) : noter l'idAchat et l'operation
+POST http://localhost:8084/api/v1/achats
+Authorization: {{jeton}}
+Content-Type: application/json
+
+{"idApparence": 2}
+
+### 6. Envoyer la réponse au calcul : remplacer 1 par l'idAchat et 56 par le bon résultat (201, ou 422 si faux)
+POST http://localhost:8084/api/v1/achats/1/validations
+Authorization: {{jeton}}
+Content-Type: application/json
+
+{"reponse": 56}
+
+### 7. L'apparence 2 est maintenant DISPONIBLE (200)
+GET http://localhost:8084/api/v1/apparences/2
+Authorization: {{jeton}}
+
+### 8. Acheter une apparence déjà disponible (409)
+POST http://localhost:8084/api/v1/achats
+Authorization: {{jeton}}
+Content-Type: application/json
+
+{"idApparence": 1}
