@@ -20,6 +20,7 @@ public class ApiClient {
     private final String urlPlayer = config("skull.player.url", "SKULL_PLAYER_URL", "http://localhost:8081");
     private final String urlGame = config("skull.game.url", "SKULL_GAME_URL", "http://localhost:8082");
     private final String urlLadder = config("skull.ladder.url", "SKULL_LADDER_URL", "http://localhost:8083");
+    private final String urlMarket = config("skull.market.url", "SKULL_MARKET_URL", "http://localhost:8084");
 
     // http envoie les requêtes (on abandonne si la connexion prend plus de 5 s)
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -143,6 +144,31 @@ public class ApiClient {
     /** Historique du joueur connecté (404 s'il n'a encore fini aucune partie). */
     public JsonNode historique() throws ApiException {
         return lireJson(envoyer(requete(urlLadder + "/api/v1/historique/" + session.idJoueur()).GET()));
+    }
+
+    // ---------- MarketService : boutique ----------
+
+    /** Liste des apparences de la boutique. */
+    public JsonNode apparences() throws ApiException {
+        return lireJson(envoyer(requete(urlMarket + "/api/v1/apparences").GET()));
+    }
+
+    /** Commence un achat : le service renvoie un calcul à résoudre. */
+    public JsonNode commencerAchat(long idApparence) throws ApiException {
+        ObjectNode corps = json.createObjectNode().put("idApparence", idApparence);
+        return lireJson(envoyer(requete(urlMarket + "/api/v1/achats").POST(corpsJson(corps))));
+    }
+
+    /** Envoie la réponse au calcul (erreur 422 si elle est fausse). */
+    public JsonNode validerAchat(long idAchat, int reponse) throws ApiException {
+        ObjectNode corps = json.createObjectNode().put("reponse", reponse);
+        return lireJson(envoyer(requete(urlMarket + "/api/v1/achats/" + idAchat + "/validations")
+                .POST(corpsJson(corps))));
+    }
+
+    /** Adresse complète d'une image de la boutique. */
+    public String urlImage(String nomFichier) {
+        return urlMarket + "/images/" + nomFichier;
     }
 
     // ---------- outils HTTP, utilisés par toutes les méthodes au-dessus ----------

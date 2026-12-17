@@ -1,18 +1,23 @@
 name: skull
 
+# Les 4 services du projet. On lance tout avec : docker compose up --build
 services:
+
+  # comptes, connexion, signalements et bannissement
   player-service:
     build:
       context: .
       dockerfile: player-service/Dockerfile
     ports:
-      - "8081:8081"
+      - "8081:8081" # port du PC : port du conteneur
     environment:
+      # même secret partout : un jeton créé ici doit être accepté par les autres services
       JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
       SKULL_PLAYER_DB_PATH: /app/data/player.db
     volumes:
-      - ./data:/app/data
+      - ./data:/app/data # les bases restent sur le PC quand on arrête Docker
 
+  # salons, moteur de jeu et IA
   game-service:
     build:
       context: .
@@ -22,13 +27,15 @@ services:
     environment:
       JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
       SKULL_DB_PATH: /app/data/game.db
+      # entre conteneurs, on utilise le nom du service et pas localhost
       SKULL_LADDER_URL: http://ladder-service:8083
-    depends_on:
+    depends_on: # ces deux services démarrent avant
       - ladder-service
       - player-service
     volumes:
       - ./data:/app/data
 
+  # classement et historique
   ladder-service:
     build:
       context: .
@@ -38,10 +45,11 @@ services:
     environment:
       JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
       SKULL_LADDER_DB_PATH: /app/data/ladder.db
-      SKULL_LADDER_SQL_INIT: always
+      SKULL_LADDER_SQL_INIT: always # crée les tables au démarrage
     volumes:
       - ./data:/app/data
 
+  # boutique : apparences et achats
   market-service:
     build:
       context: .
@@ -50,5 +58,6 @@ services:
       - "8084:8084"
     environment:
       JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
+      SKULL_MARKET_DB_PATH: /app/data/market.db
     volumes:
       - ./data:/app/data
