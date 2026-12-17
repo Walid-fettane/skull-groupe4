@@ -40,6 +40,8 @@ public class SecurityCommonConfiguration {
                         // Ajout Walid (17/12) : pages d'erreur et Swagger ouverts,
                         // sinon une erreur 400 ressort en 401 et Swagger demande un jeton
                         .requestMatchers("/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // Ajout Walid (17/12) : images du catalogue du MarketService, visibles sans jeton
+                        .requestMatchers(HttpMethod.GET, "/images/**").permitAll()
                         // Ajout Walid (17/12) : routes /admin réservées au rôle ADMIN,
                         // sinon n'importe quel joueur avec un jeton valide pouvait bannir.
                         // Placée avant anyRequest() : Spring applique la première règle qui correspond.

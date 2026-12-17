@@ -6,3 +6,4 @@ data/*
 .vscode/
 .env
 player.db
+market.db
