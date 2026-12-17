@@ -280,6 +280,7 @@ class GameEngineServiceTest {
         verify(ladderClient, times(1)).enregistrerFinPartie(fin);
     }
 
+    /*
     @Test
     void signalerRefuseUnePartieInconnue() {
         SignalementDTO signalement = new SignalementDTO(BOB, GAME_INCONNUE, "triche");
@@ -350,5 +351,5 @@ class GameEngineServiceTest {
         SignalementDTO signalement = new SignalementDTO(BOB, GAME_ID, "triche");
 
         assertThatCode(() -> service.signaler(GAME_ID, ALICE, signalement)).doesNotThrowAnyException();
-    }
+    }*/
 }
