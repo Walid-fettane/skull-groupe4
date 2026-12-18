@@ -9,6 +9,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -20,7 +22,11 @@ public class ConnexionVue {
 
     public ConnexionVue(SkullClientApp app, ApiClient api) {
         Label titre = new Label("Skull");
-        titre.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
+        titre.getStyleClass().add("titre-jeu"); // le style est dans style.css
+
+        // les deux disques du jeu : la fleur et le crâne
+        HBox disques = new HBox(16, disque("/fleur-classique.png"), disque("/crane-classique.png"));
+        disques.setAlignment(Pos.CENTER);
 
         // les deux champs de saisie
         TextField email = new TextField();
@@ -69,9 +75,14 @@ public class ConnexionVue {
         // on place tout dans la page, centré
         HBox boutons = new HBox(10, connexion, inscription);
         boutons.setAlignment(Pos.CENTER);
-        racine.getChildren().addAll(titre, email, motDePasse, boutons, message);
+        racine.getChildren().addAll(disques, titre, email, motDePasse, boutons, message);
         racine.setAlignment(Pos.CENTER);
         racine.setPadding(new Insets(40));
+    }
+
+    /** Charge une image du dossier resources, en 120 x 120 pixels. */
+    private ImageView disque(String fichier) {
+        return new ImageView(new Image(fichier, 120, 120, true, true));
     }
 
     /** Vérifie que les deux champs sont remplis, sinon affiche une erreur. */

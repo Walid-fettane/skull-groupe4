@@ -18,10 +18,11 @@ public final class Ui {
     /** Les appels HTTP se font hors du thread JavaFX pour ne pas figer la fenêtre. */
     private static final ExecutorService RESEAU = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "skull-reseau");
-        t.setDaemon(true);
+        t.setDaemon(true); // le thread s'arrête tout seul quand on ferme l'appli
         return t;
     });
 
+    // classe d'outils : on ne crée jamais d'objet Ui
     private Ui() {
     }
 
@@ -30,6 +31,7 @@ public final class Ui {
         RESEAU.submit(() -> {
             try {
                 T resultat = appel.call();
+                // seul le thread JavaFX a le droit de modifier l'écran : on lui renvoie le résultat
                 Platform.runLater(() -> succes.accept(resultat));
             } catch (Exception e) {
                 Platform.runLater(() -> erreur.accept(e));
@@ -44,6 +46,7 @@ public final class Ui {
         return col;
     }
 
+    /** Remplit un tableau avec une liste JSON reçue d'un service. */
     public static void remplir(TableView<JsonNode> table, JsonNode liste) {
         table.getItems().clear();
         if (liste != null && liste.isArray()) {
@@ -51,6 +54,7 @@ public final class Ui {
         }
     }
 
+    /** Transforme une valeur JSON en texte lisible (oui/non, 2 décimales...). */
     public static String texte(JsonNode noeud) {
         if (noeud == null || noeud.isMissingNode() || noeud.isNull()) {
             return "";
@@ -64,13 +68,15 @@ public final class Ui {
         return noeud.asText();
     }
 
+    /** Affiche un message d'erreur. La couleur vient de style.css. */
     public static void erreur(Label label, String message) {
-        label.setStyle("-fx-text-fill: #c0392b;");
+        label.setStyle("-fx-text-fill: -couleur-erreur;");
         label.setText(message);
     }
 
+    /** Affiche un message d'information. La couleur vient de style.css. */
     public static void info(Label label, String message) {
-        label.setStyle("-fx-text-fill: #2e7d32;");
+        label.setStyle("-fx-text-fill: -couleur-info;");
         label.setText(message);
     }
 }

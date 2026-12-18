@@ -401,9 +401,10 @@ public class PartieVue {
         Ui.erreur(message, e.getMessage());
     }
 
+    /** Petit titre doré au-dessus de chaque groupe de boutons. La couleur vient de style.css. */
     private static Label sousTitre(String texte) {
         Label label = new Label(texte);
-        label.setStyle("-fx-font-weight: bold; -fx-text-fill: #555;");
+        label.setStyle("-fx-font-weight: bold; -fx-text-fill: -couleur-sous-titre;");
         return label;
     }
 
