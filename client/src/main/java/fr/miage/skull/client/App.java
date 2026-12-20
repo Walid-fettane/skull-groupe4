@@ -1,19 +1,23 @@
 package fr.miage.skull.client;
 
+import fr.miage.skull.client.controleur.ClassementControleur;
 import fr.miage.skull.client.controleur.ConnexionControleur;
-import fr.miage.skull.client.modele.Session;
+import fr.miage.skull.client.controleur.HistoriqueControleur;
+import fr.miage.skull.client.controleur.TableauDeBordControleur;
+import fr.miage.skull.client.modele.ClassementModele;
+import fr.miage.skull.client.modele.HistoriqueModele;
 import fr.miage.skull.client.modele.SessionModele;
+import fr.miage.skull.client.proxy.LadderProxy;
 import fr.miage.skull.client.proxy.PlayerProxy;
+import fr.miage.skull.client.vues.ClassementVue;
 import fr.miage.skull.client.vues.ConnexionVue;
+import fr.miage.skull.client.vues.HistoriqueVue;
+import fr.miage.skull.client.vues.TableauDeBordVue;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -21,11 +25,13 @@ public class App extends Application {
     private Stage stage;
     private SessionModele sessionModele;
     private PlayerProxy playerProxy;
+    private LadderProxy ladderProxy;
 
     @Override
     public void start(Stage stage) {
         this.stage = stage;
         playerProxy = new PlayerProxy(adresse("skull.player.url", "SKULL_PLAYER_URL", "http://localhost:8081"));
+        ladderProxy = new LadderProxy(adresse("skull.ladder.url", "SKULL_LADDER_URL", "http://localhost:8083"));
         sessionModele = new SessionModele();
         sessionModele.addPropertyChangeListener(evt -> Platform.runLater(this::afficherEcranCourant));
 
@@ -40,7 +46,7 @@ public class App extends Application {
         if (sessionModele.getSession() == null) {
             afficherConnexion();
         } else {
-            afficherAccueil();
+            afficherTableauDeBord();
         }
     }
 
@@ -50,15 +56,21 @@ public class App extends Application {
         changerVue(vue, "Skull - Connexion");
     }
 
-    private void afficherAccueil() {
-        Session session = sessionModele.getSession();
-        Label texte = new Label("Connecté : " + session.email() + " (id " + session.idJoueur() + ")"
-                + (session.admin() ? " - administrateur" : ""));
-        Button deconnexion = new Button("Déconnexion");
-        deconnexion.setOnAction(e -> sessionModele.deconnecter());
-        VBox accueil = new VBox(12, texte, deconnexion);
-        accueil.setAlignment(Pos.CENTER);
-        changerVue(accueil, "Skull - " + session.email());
+    private void afficherTableauDeBord() {
+        TableauDeBordVue tableauDeBord = new TableauDeBordVue();
+        new TableauDeBordControleur(sessionModele, tableauDeBord);
+
+        HistoriqueModele historiqueModele = new HistoriqueModele();
+        HistoriqueVue historiqueVue = new HistoriqueVue(historiqueModele);
+        new HistoriqueControleur(historiqueModele, sessionModele, ladderProxy, historiqueVue);
+        tableauDeBord.ajouterOnglet("Mon historique", historiqueVue);
+
+        ClassementModele classementModele = new ClassementModele();
+        ClassementVue classementVue = new ClassementVue(classementModele);
+        new ClassementControleur(classementModele, sessionModele, ladderProxy, classementVue);
+        tableauDeBord.ajouterOnglet("Classement", classementVue);
+
+        changerVue(tableauDeBord, "Skull - " + sessionModele.getSession().email());
     }
 
     private void changerVue(Parent racine, String titre) {
