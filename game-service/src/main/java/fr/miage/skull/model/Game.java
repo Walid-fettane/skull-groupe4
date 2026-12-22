@@ -16,7 +16,7 @@ import java.util.stream.IntStream;
 
 public class Game {
 
-    private static final int MAX_COUPS_IA = 100;
+    private static final int MAX_COUPS_IA = 10_000;
 
     private long id;
     private GameStatus status;
@@ -488,6 +488,14 @@ public class Game {
         }
 
         return retourAttendu;
+    }
+
+    public void quitter(int playerId) {
+        if (this.status != GameStatus.EN_COURS || !estJoueur(playerId)) {
+            return;
+        }
+        expulserJoueurInactif(getJoueurParId(playerId));
+        jouerCoupsIA();
     }
 
     private void expulserJoueurInactif(IJoueur joueur) {

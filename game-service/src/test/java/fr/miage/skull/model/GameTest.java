@@ -601,4 +601,30 @@ class GameTest {
         assertThat(fin.participants().get(0).vainqueur()).isTrue();
         assertThat(fin.participants().get(1).vainqueur()).isFalse();
     }
+
+    @Test
+    void quitterRemplaceLeJoueurParUneIAEtLeComptePerdant() throws Exception {
+        Game game = new Game(List.of(alice, bob, carol), 3);
+        game.setIdSalon(5L);
+        game.commencerJeu();
+
+        game.quitter(BOB);
+
+        assertThat(game.getStatus()).isEqualTo(GameStatus.EN_COURS);
+        assertThat(game.estJoueur(BOB)).isFalse();
+        assertThat(game.getJoueurParId(BOB).estIA()).isTrue();
+        assertThat(game.getFinPartieDTO().participants())
+                .anyMatch(p -> p.idJoueur() == BOB && !p.vainqueur());
+    }
+
+    @Test
+    void quitterTermineLaPartieQuandIlNeResteQueDesIA() throws Exception {
+        Game game = new Game(List.of(alice, new JoueurIA(IA, "ia"), new JoueurIA(IA + 1, "ia2")), 3);
+        game.commencerJeu();
+
+        game.quitter(ALICE);
+
+        assertThat(game.getStatus()).isEqualTo(GameStatus.TERMINE);
+        assertThat(game.getVainqueurId()).isEqualTo(-1);
+    }
 }

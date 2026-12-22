@@ -49,7 +49,7 @@ public class JoueurIA extends AbstractJoueur {
                 }
                 boolean skullDansPile = super.getDisquePile().getDisques().values().stream().anyMatch(x -> x.getType()==DisqueType.SKULL);
                 if(skullDansPile){
-                    if(super.getRand().nextInt(100) < 70){
+                    if(super.getRand().nextInt(100) < 20){
                         //On enchérit à +1 de l'enchère courrante
                         //Faire attention, si c'est le dernier voir ce que ça fait, on verra dans les tests
                         //Normalement le challenge commencera avant
@@ -59,7 +59,7 @@ public class JoueurIA extends AbstractJoueur {
                         return new CoupDTO(CoupType.ENCHERE_PASSE, null, 1, 1, 1);
                     }
                 } else {
-                    if(super.getRand().nextInt(100) < 20){
+                    if(super.getRand().nextInt(100) < 70){
                         return new CoupDTO(CoupType.ENCHERIR, null, 1, enchereCourrante+1, 1);
                     } else {
                         return new CoupDTO(CoupType.ENCHERE_PASSE, null, 1, 1, 1);

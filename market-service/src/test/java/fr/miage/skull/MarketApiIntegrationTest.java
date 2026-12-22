@@ -8,9 +8,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -94,5 +101,87 @@ class MarketApiIntegrationTest {
                         .content("{\"reponse\": " + (resoudre(operation) + 1) + "}"))
                 .andExpect(status().is(422))
                 .andExpect(jsonPath("$.statut").value("ECHOUE"));
+    }
+
+    private ResultActions acheter(String jeton, String corps) throws Exception {
+        return mockMvc.perform(post("/api/v1/achats").header("Authorization", jeton)
+                .contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    private ResultActions valider(String jeton, Number idAchat, int reponse) throws Exception {
+        return mockMvc.perform(post("/api/v1/achats/" + idAchat + "/validations").header("Authorization", jeton)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reponse\": " + reponse + "}"));
+    }
+
+    @Test
+    void catalogueContientLesQuatreApparences() throws Exception {
+        mockMvc.perform(get("/api/v1/apparences").header("Authorization", jeton(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(4)));
+    }
+
+    @Test
+    void catalogueFiltreParStatut() throws Exception {
+        mockMvc.perform(get("/api/v1/apparences?statut=VERROUILLEE").header("Authorization", jeton(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].statut", everyItem(is("VERROUILLEE"))));
+    }
+
+    @Test
+    void apparenceInconnueIntrouvable() throws Exception {
+        mockMvc.perform(get("/api/v1/apparences/9999").header("Authorization", jeton(1L)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void acheterUneApparenceDejaDisponibleRefuse() throws Exception {
+        String jeton = jeton(1L);
+        String catalogue = mockMvc.perform(get("/api/v1/apparences?statut=DISPONIBLE").header("Authorization", jeton))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Number idApparence = JsonPath.read(catalogue, "$[0].idApparence");
+
+        acheter(jeton, "{\"idApparence\": " + idApparence + "}").andExpect(status().isConflict());
+    }
+
+    @Test
+    void validerLAchatDUnAutreJoueurRefuse() throws Exception {
+        Number idAchat = JsonPath.read(commencerAchat(jeton(1L)), "$.idAchat");
+
+        valider(jeton(2L), idAchat, 10).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void validerDeuxFoisLeMemeAchatRefuse() throws Exception {
+        String jeton = jeton(1L);
+        Number idAchat = JsonPath.read(commencerAchat(jeton), "$.idAchat");
+
+        valider(jeton, idAchat, -1).andExpect(status().is(422));
+        valider(jeton, idAchat, -1).andExpect(status().isConflict());
+    }
+
+    @Test
+    void validerUnAchatInconnuIntrouvable() throws Exception {
+        valider(jeton(1L), 9999, 10).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void acheterSansIdApparenceRefuse() throws Exception {
+        acheter(jeton(1L), "{}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void imagesAccessiblesSansJeton() throws Exception {
+        mockMvc.perform(get("/images/crane-viking.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG));
+    }
+
+    @Test
+    void leResultatDuCalculNEstJamaisEnvoye() throws Exception {
+        String achat = commencerAchat(jeton(1L));
+
+        Map<String, Object> champs = JsonPath.read(achat, "$");
+        assertEquals(Set.of("idAchat", "idApparence", "operation", "statut"), champs.keySet());
     }
 }

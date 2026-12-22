@@ -127,6 +127,9 @@ public class SalonService {
         }
         salon.setNbAi(salon.getNbAi() + 1);
         salonRepository.save(salon);
+        if (salon.getIdGame() != null) {
+            gameEngineService.quitterPartie(salon.getIdGame(), idJoueur.intValue());
+        }
         return true;
 
     }
