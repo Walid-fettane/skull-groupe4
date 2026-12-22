@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -259,7 +260,7 @@ class SalonControllerTest {
     void joindreSalonRetourne200EtLeSalonMisAJour() throws Exception {
         when(salonService.joindreSalon(5L, 2L)).thenReturn(unSalon(5L, 4, 0, EN_ATTENTE));
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(joueur(2L)))
+        mockMvc.perform(put(BASE + "/5/players/me").with(joueur(2L)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idSalon").value(5))
                 .andExpect(jsonPath("$.status").value(EN_ATTENTE));
@@ -273,7 +274,7 @@ class SalonControllerTest {
         plein.setIdGame(42L);
         when(salonService.joindreSalon(5L, 3L)).thenReturn(plein);
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(joueur(3L)))
+        mockMvc.perform(put(BASE + "/5/players/me").with(joueur(3L)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(PLEIN))
                 .andExpect(jsonPath("$.idGame").value(42));
@@ -283,7 +284,7 @@ class SalonControllerTest {
 
     @Test
     void joindreSalonRetourne400SiLIdDuSalonNEstPasNumerique() throws Exception {
-        mockMvc.perform(post(BASE + "/abc/joindre").with(joueur(2L)))
+        mockMvc.perform(put(BASE + "/abc/players/me").with(joueur(2L)))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(salonService);
@@ -293,7 +294,7 @@ class SalonControllerTest {
     void joindreSalonRetourne404SiLeSalonEstInconnu() throws Exception {
         when(salonService.joindreSalon(99L, 2L)).thenThrow(new SalonNotFoundException(99L));
 
-        mockMvc.perform(post(BASE + "/99/joindre").with(joueur(2L)))
+        mockMvc.perform(put(BASE + "/99/players/me").with(joueur(2L)))
                 .andExpect(status().isNotFound());
     }
 
@@ -302,7 +303,7 @@ class SalonControllerTest {
         when(salonService.joindreSalon(5L, 2L))
                 .thenThrow(new IllegalStateException("Ce salon est plein, essayez un autre"));
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(joueur(2L)))
+        mockMvc.perform(put(BASE + "/5/players/me").with(joueur(2L)))
                 .andExpect(status().isConflict());
     }
 
@@ -311,7 +312,7 @@ class SalonControllerTest {
         when(salonService.joindreSalon(5L, 2L))
                 .thenThrow(new IllegalStateException("Joueur est deja present dans le salon"));
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(joueur(2L)))
+        mockMvc.perform(put(BASE + "/5/players/me").with(joueur(2L)))
                 .andExpect(status().isConflict());
     }
 
@@ -320,7 +321,7 @@ class SalonControllerTest {
     void quitterSalonRetourne200EtUnMessageSiLeJoueurEstRemplaceParUneIA() throws Exception {
         when(salonService.quitterSalon(5L, 2L)).thenReturn(true);
 
-        mockMvc.perform(delete(BASE + "/5/quitter").with(joueur(2L)))
+        mockMvc.perform(delete(BASE + "/5/players/me").with(joueur(2L)))
                 .andExpect(status().isOk())
                 // on évite de comparer le « é » pour ne pas dépendre de l'encodage de la réponse
                 .andExpect(content().string(containsString("IA")));
@@ -332,7 +333,7 @@ class SalonControllerTest {
     void quitterSalonRetourne204SansContenuSiLeSalonEstEnAttente() throws Exception {
         when(salonService.quitterSalon(5L, 2L)).thenReturn(false);
 
-        mockMvc.perform(delete(BASE + "/5/quitter").with(joueur(2L)))
+        mockMvc.perform(delete(BASE + "/5/players/me").with(joueur(2L)))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
     }
@@ -343,7 +344,7 @@ class SalonControllerTest {
     void quitterSalonRetourne404SiLeSalonEstInconnu() throws Exception {
         when(salonService.quitterSalon(99L, 2L)).thenThrow(new SalonNotFoundException(99L));
 
-        mockMvc.perform(delete(BASE + "/99/quitter").with(joueur(2L)))
+        mockMvc.perform(delete(BASE + "/99/players/me").with(joueur(2L)))
                 .andExpect(status().isNotFound());
     }
 
@@ -352,7 +353,7 @@ class SalonControllerTest {
         when(salonService.quitterSalon(5L, 77L))
                 .thenThrow(new IllegalArgumentException("Ce joueur n'est pas present dans le salon"));
 
-        mockMvc.perform(delete(BASE + "/5/quitter").with(joueur(77L)))
+        mockMvc.perform(delete(BASE + "/5/players/me").with(joueur(77L)))
                 .andExpect(status().isBadRequest());
     }
 
