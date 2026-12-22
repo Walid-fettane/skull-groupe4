@@ -6,10 +6,14 @@ import fr.miage.skull.GameStatus;
 import fr.miage.skull.SignalementDTO;
 import fr.miage.skull.exception.*;
 import fr.miage.skull.model.Game;
+import fr.miage.skull.model.Salon;
 import fr.miage.skull.model.joueur.IJoueur;
+import fr.miage.skull.model.repository.SalonRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,6 +33,15 @@ public class GameEngineService {
     public GameEngineService(GameCreation gameCreation, LadderClient ladderClient) {
         this.gameCreation = gameCreation;
         this.ladderClient = ladderClient;
+    }
+
+    @Autowired
+    public void reprendreNumerotation(SalonRepository salonRepository) {
+        salonRepository.findAll().stream()
+                .map(Salon::getIdGame)
+                .filter(Objects::nonNull)
+                .max(Long::compare)
+                .ifPresent(sequenceGame::set);
     }
 
     public GameStateDTO creerPartie(int playerId, String username, long skinId, int nbJoueursMax, int nbIA)

@@ -17,7 +17,9 @@ import fr.miage.skull.exception.JoueurNonDansPartieException;
 import fr.miage.skull.exception.PartiePleineException;
 import fr.miage.skull.exception.SignalementIAException;
 import fr.miage.skull.model.Game;
+import fr.miage.skull.model.Salon;
 import fr.miage.skull.model.joueur.IJoueur;
+import fr.miage.skull.model.repository.SalonRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -352,4 +354,18 @@ class GameEngineServiceTest {
 
         assertThatCode(() -> service.signaler(GAME_ID, ALICE, signalement)).doesNotThrowAnyException();
     }*/
+
+    @Test
+    void laNumerotationReprendApresLaDernierePartieConnue() throws Exception {
+        Salon salon = new Salon(1L, 3, 2, "PLEIN");
+        salon.setIdGame(12L);
+        SalonRepository salonRepository = mock(SalonRepository.class);
+        when(salonRepository.findAll()).thenReturn(List.of(salon));
+        when(gameCreation.createGame(any(), anyInt(), anyInt())).thenReturn(game);
+
+        service.reprendreNumerotation(salonRepository);
+        service.creerPartie(ALICE, "alice", 3L, 4, 1);
+
+        verify(game).setId(13L);
+    }
 }
