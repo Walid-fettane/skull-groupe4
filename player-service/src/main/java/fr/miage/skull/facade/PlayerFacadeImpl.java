@@ -102,6 +102,8 @@ public class PlayerFacadeImpl implements PlayerFacade {
                 throw new ActionImpossibleException("Impossible de bannir un administrateur");
             }
             joueur.bannir();
+            signalementRepository.findBySignaleIdAndStatut(idJoueur, StatutSignalement.EN_ATTENTE)
+                    .forEach(Signalement::marquerTraite);
         } else {
             joueur.reactiver();
         }
