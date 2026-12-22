@@ -91,8 +91,8 @@ Le client suit l'architecture MVC :
 | Package | Rôle |
 |---|---|
 | `vues` | affiche les écrans |
-| `controleur` | reçoit les actions de l'utilisateur et fait le lien entre la vue et le modèle |
-| `modele` | garde les données et appelle les proxys |
+| `controleur` | reçoit les actions de l'utilisateur, appelle le proxy et met à jour le modèle |
+| `modele` | garde les données de l'écran et prévient la vue quand elles changent |
 | `proxy` | envoie les requêtes HTTP aux services |
 | `dtos` | les données échangées avec les services |
 
