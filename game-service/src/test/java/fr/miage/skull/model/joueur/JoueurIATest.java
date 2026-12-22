@@ -147,4 +147,30 @@ class JoueurIATest {
         assertThat(coup.coupType()).isEqualTo(CoupType.CHOIX_DISQUE_A_ENLEVER);
         assertThat(coup.slotDisque()).isEqualTo(1);
     }
+
+    @Test
+    void enEnchereAvecDesFleursLIASurencheritEnviron70PourcentDuTemps() {
+        ia.placerDisque(DisqueType.FLEUR);
+
+        assertThat(pourcentageSurenchere()).isBetween(65.0, 75.0);
+    }
+
+    @Test
+    void enEnchereAvecUnSkullLIASurencheritEnviron20PourcentDuTemps() {
+        ia.placerDisque(DisqueType.SKULL);
+
+        assertThat(pourcentageSurenchere()).isBetween(15.0, 25.0);
+    }
+
+    private double pourcentageSurenchere() {
+        int essais = 10_000;
+        int surencheres = 0;
+        for (int i = 0; i < essais; i++) {
+            CoupDTO coup = ia.genererCoup(Phase.ENCHERE, 1, Map.of(IA, 1L, BOB, 2L));
+            if (coup.coupType() == CoupType.ENCHERIR) {
+                surencheres++;
+            }
+        }
+        return surencheres * 100.0 / essais;
+    }
 }
