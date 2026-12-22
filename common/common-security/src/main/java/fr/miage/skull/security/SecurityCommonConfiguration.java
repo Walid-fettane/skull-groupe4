@@ -46,6 +46,7 @@ public class SecurityCommonConfiguration {
                         // sinon n'importe quel joueur avec un jeton valide pouvait bannir.
                         // Placée avant anyRequest() : Spring applique la première règle qui correspond.
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/historique/games").hasRole("SERVICE")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
