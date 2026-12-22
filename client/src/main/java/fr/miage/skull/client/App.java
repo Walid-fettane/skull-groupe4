@@ -1,14 +1,18 @@
 package fr.miage.skull.client;
 
+import fr.miage.skull.client.controleur.BoutiqueControleur;
 import fr.miage.skull.client.controleur.ClassementControleur;
 import fr.miage.skull.client.controleur.ConnexionControleur;
 import fr.miage.skull.client.controleur.HistoriqueControleur;
 import fr.miage.skull.client.controleur.TableauDeBordControleur;
+import fr.miage.skull.client.modele.BoutiqueModele;
 import fr.miage.skull.client.modele.ClassementModele;
 import fr.miage.skull.client.modele.HistoriqueModele;
 import fr.miage.skull.client.modele.SessionModele;
 import fr.miage.skull.client.proxy.LadderProxy;
+import fr.miage.skull.client.proxy.MarketProxy;
 import fr.miage.skull.client.proxy.PlayerProxy;
+import fr.miage.skull.client.vues.BoutiqueVue;
 import fr.miage.skull.client.vues.ClassementVue;
 import fr.miage.skull.client.vues.ConnexionVue;
 import fr.miage.skull.client.vues.HistoriqueVue;
@@ -26,12 +30,14 @@ public class App extends Application {
     private SessionModele sessionModele;
     private PlayerProxy playerProxy;
     private LadderProxy ladderProxy;
+    private MarketProxy marketProxy;
 
     @Override
     public void start(Stage stage) {
         this.stage = stage;
         playerProxy = new PlayerProxy(adresse("skull.player.url", "SKULL_PLAYER_URL", "http://localhost:8081"));
         ladderProxy = new LadderProxy(adresse("skull.ladder.url", "SKULL_LADDER_URL", "http://localhost:8083"));
+        marketProxy = new MarketProxy(adresse("skull.market.url", "SKULL_MARKET_URL", "http://localhost:8084"));
         sessionModele = new SessionModele();
         sessionModele.addPropertyChangeListener(evt -> Platform.runLater(this::afficherEcranCourant));
 
@@ -69,6 +75,11 @@ public class App extends Application {
         ClassementVue classementVue = new ClassementVue(classementModele);
         new ClassementControleur(classementModele, sessionModele, ladderProxy, classementVue);
         tableauDeBord.ajouterOnglet("Classement", classementVue);
+
+        BoutiqueModele boutiqueModele = new BoutiqueModele();
+        BoutiqueVue boutiqueVue = new BoutiqueVue(boutiqueModele);
+        new BoutiqueControleur(boutiqueModele, sessionModele, marketProxy, boutiqueVue);
+        tableauDeBord.ajouterOnglet("Boutique", boutiqueVue);
 
         changerVue(tableauDeBord, "Skull - " + sessionModele.getSession().email());
     }
