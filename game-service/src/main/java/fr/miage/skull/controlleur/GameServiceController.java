@@ -33,7 +33,7 @@ public class GameServiceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(etat);
     }
 
-    @PostMapping("/{gameId}/joindre")
+    @PutMapping("/{gameId}/join")
     public ResponseEntity<GameStateDTO> joinGame(@AuthenticationPrincipal JoueurAuthentifie joueur,
                                                  @PathVariable Long gameId,
                                                  @Valid @RequestBody RejoindrePartieDTO rejoindrePartieDTO)
@@ -42,7 +42,7 @@ public class GameServiceController {
                 rejoindrePartieDTO.username(), rejoindrePartieDTO.skinId()));
     }
 
-    @GetMapping("/{gameId}")
+    @GetMapping("/{gameId}/etat")
     public ResponseEntity<GameStateDTO> getGameState(@AuthenticationPrincipal JoueurAuthentifie joueur,
                                                      @PathVariable Long gameId) throws GameNotFoundException {
         return ResponseEntity.ok(gameEngineService.getEtat(gameId, joueur.idJoueur().intValue()));
