@@ -181,10 +181,9 @@ public class PartieVue extends BorderPane {
         if (modele.estTerminee()) {
             texte += "\nPartie terminée - vainqueur : "
                     + (etat.vainqueurId() == null ? "aucun" : modele.nomJoueur(etat.vainqueurId()));
-            quitter.setText("Retour au tableau de bord");
-        } else {
-            quitter.setText("Quitter la partie");
         }
+        quitter.setText(modele.estTerminee() || modele.estExclu()
+                ? "Retour au tableau de bord" : "Quitter la partie");
         infos.setText(texte);
 
         List<Node> cartes = new ArrayList<>();
@@ -203,7 +202,7 @@ public class PartieVue extends BorderPane {
 
     private VBox maCarte(GameStateDto etat) {
         MesDisquesDto mesDisques = etat.mesDisques();
-        boolean joue = etat.idJoueurCourant() == modele.getIdJoueur();
+        boolean joue = modele.estMonTour();
         Label nom = new Label("Vous (id " + modele.getIdJoueur() + ")" + (joue ? "   ◀ joue" : ""));
         nom.setStyle("-fx-font-weight: bold;");
         Label main = new Label("En main : " + mesDisques.nbDisquesEnMain()

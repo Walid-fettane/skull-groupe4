@@ -6,6 +6,7 @@ import fr.miage.skull.client.modele.PartieModele;
 import fr.miage.skull.client.modele.SessionModele;
 import fr.miage.skull.client.proxy.GameProxy;
 import fr.miage.skull.client.proxy.PlayerProxy;
+import fr.miage.skull.client.proxy.ProxyException;
 import fr.miage.skull.client.vues.PartieVue;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -37,7 +38,7 @@ public class PartieControleur {
         rafraichissement = new Timeline(new KeyFrame(INTERVALLE, e -> rafraichir()));
         rafraichissement.setCycleCount(Timeline.INDEFINITE);
         modele.addPropertyChangeListener(evt -> {
-            if (modele.estTerminee()) {
+            if (modele.estTerminee() || modele.estExclu()) {
                 arreter();
             }
         });
@@ -109,7 +110,7 @@ public class PartieControleur {
                     .subscribe(modele::setSalon, erreur -> vue.afficherErreur(erreur.getMessage()));
         } else {
             gameProxy.partie(modele.getIdGame(), jeton())
-                    .subscribe(modele::setEtat, erreur -> vue.afficherErreur(erreur.getMessage()));
+                    .subscribe(modele::setEtat, this::traiterErreurPartie);
         }
     }
 
@@ -122,10 +123,19 @@ public class PartieControleur {
                             modele.setEtat(etat);
                         },
                         erreur -> {
-                            vue.afficherErreur(erreur.getMessage());
+                            traiterErreurPartie(erreur);
                             vue.debloquerCoups();
                         }
                 );
+    }
+
+    private void traiterErreurPartie(Throwable erreur) {
+        if (erreur instanceof ProxyException e && e.getStatut() == 403) {
+            modele.exclure();
+            vue.afficherErreur("Vous n'êtes plus dans cette partie : après 15 s sans jouer, une IA vous remplace");
+        } else {
+            vue.afficherErreur(erreur.getMessage());
+        }
     }
 
     private String jeton() {

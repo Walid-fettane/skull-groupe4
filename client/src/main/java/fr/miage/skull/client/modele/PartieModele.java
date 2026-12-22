@@ -16,6 +16,7 @@ public class PartieModele {
     private Long idGame;
     private SalonDto salon;
     private GameStateDto etat;
+    private boolean exclu;
 
     public PartieModele(SalonDto salon, long idJoueur) {
         this.idSalon = salon.idSalon();
@@ -65,12 +66,24 @@ public class PartieModele {
         });
     }
 
+    public void exclure() {
+        Platform.runLater(() -> {
+            boolean ancien = exclu;
+            exclu = true;
+            support.firePropertyChange("exclu", ancien, true);
+        });
+    }
+
+    public boolean estExclu() {
+        return exclu;
+    }
+
     public boolean estTerminee() {
         return etat != null && "TERMINE".equals(etat.status());
     }
 
     public boolean estMonTour() {
-        return etat != null && "EN_COURS".equals(etat.status()) && etat.idJoueurCourant() == idJoueur;
+        return !exclu && etat != null && "EN_COURS".equals(etat.status()) && etat.idJoueurCourant() == idJoueur;
     }
 
     public String nomJoueur(long id) {
