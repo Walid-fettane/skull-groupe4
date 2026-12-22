@@ -5,12 +5,15 @@ import fr.miage.skull.client.controleur.BoutiqueControleur;
 import fr.miage.skull.client.controleur.ClassementControleur;
 import fr.miage.skull.client.controleur.ConnexionControleur;
 import fr.miage.skull.client.controleur.HistoriqueControleur;
+import fr.miage.skull.client.controleur.PartieControleur;
 import fr.miage.skull.client.controleur.SalonsControleur;
 import fr.miage.skull.client.controleur.TableauDeBordControleur;
+import fr.miage.skull.client.dtos.SalonDto;
 import fr.miage.skull.client.modele.AdministrationModele;
 import fr.miage.skull.client.modele.BoutiqueModele;
 import fr.miage.skull.client.modele.ClassementModele;
 import fr.miage.skull.client.modele.HistoriqueModele;
+import fr.miage.skull.client.modele.PartieModele;
 import fr.miage.skull.client.modele.SalonsModele;
 import fr.miage.skull.client.modele.SessionModele;
 import fr.miage.skull.client.proxy.LadderProxy;
@@ -22,6 +25,7 @@ import fr.miage.skull.client.vues.BoutiqueVue;
 import fr.miage.skull.client.vues.ClassementVue;
 import fr.miage.skull.client.vues.ConnexionVue;
 import fr.miage.skull.client.vues.HistoriqueVue;
+import fr.miage.skull.client.vues.PartieVue;
 import fr.miage.skull.client.vues.SalonsVue;
 import fr.miage.skull.client.vues.TableauDeBordVue;
 import javafx.application.Application;
@@ -39,6 +43,7 @@ public class App extends Application {
     private LadderProxy ladderProxy;
     private MarketProxy marketProxy;
     private GameProxy gameProxy;
+    private PartieControleur partieControleur;
 
     @Override
     public void start(Stage stage) {
@@ -66,18 +71,20 @@ public class App extends Application {
     }
 
     private void afficherConnexion() {
+        arreterPartie();
         ConnexionVue vue = new ConnexionVue();
         new ConnexionControleur(sessionModele, playerProxy, vue);
         changerVue(vue, "Skull - Connexion");
     }
 
     private void afficherTableauDeBord() {
+        arreterPartie();
         TableauDeBordVue tableauDeBord = new TableauDeBordVue();
         new TableauDeBordControleur(sessionModele, tableauDeBord);
 
         SalonsModele salonsModele = new SalonsModele();
         SalonsVue salonsVue = new SalonsVue(salonsModele);
-        new SalonsControleur(salonsModele, sessionModele, gameProxy, salonsVue);
+        new SalonsControleur(salonsModele, sessionModele, gameProxy, salonsVue, this::afficherPartie);
         tableauDeBord.ajouterOnglet("Parties", salonsVue);
 
         HistoriqueModele historiqueModele = new HistoriqueModele();
@@ -103,6 +110,27 @@ public class App extends Application {
         }
 
         changerVue(tableauDeBord, "Skull - " + sessionModele.getSession().email());
+    }
+
+    private void afficherPartie(SalonDto salon) {
+        arreterPartie();
+        PartieModele partieModele = new PartieModele(salon, sessionModele.getSession().idJoueur());
+        PartieVue partieVue = new PartieVue(partieModele);
+        partieControleur = new PartieControleur(partieModele, sessionModele, gameProxy, playerProxy,
+                partieVue, this::afficherTableauDeBord);
+        changerVue(partieVue, "Skull - " + sessionModele.getSession().email() + " - salon " + salon.idSalon());
+    }
+
+    private void arreterPartie() {
+        if (partieControleur != null) {
+            partieControleur.arreter();
+            partieControleur = null;
+        }
+    }
+
+    @Override
+    public void stop() {
+        arreterPartie();
     }
 
     private void changerVue(Parent racine, String titre) {

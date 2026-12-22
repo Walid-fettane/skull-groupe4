@@ -7,6 +7,9 @@ import fr.miage.skull.client.modele.Session;
 import fr.miage.skull.client.modele.SessionModele;
 import fr.miage.skull.client.proxy.GameProxy;
 import fr.miage.skull.client.vues.SalonsVue;
+import javafx.application.Platform;
+
+import java.util.function.Consumer;
 
 public class SalonsControleur {
 
@@ -14,20 +17,26 @@ public class SalonsControleur {
     private final SessionModele sessionModele;
     private final GameProxy proxy;
     private final SalonsVue vue;
+    private final Consumer<SalonDto> ouvrirPartie;
 
     public SalonsControleur(SalonsModele modele, SessionModele sessionModele,
-                            GameProxy proxy, SalonsVue vue) {
+                            GameProxy proxy, SalonsVue vue, Consumer<SalonDto> ouvrirPartie) {
         this.modele = modele;
         this.sessionModele = sessionModele;
         this.proxy = proxy;
         this.vue = vue;
+        this.ouvrirPartie = ouvrirPartie;
         this.vue.setControleur(this);
         charger();
     }
 
     public void charger() {
         vue.effacerMessage();
-        chargerSalons();
+        proxy.salons(sessionModele.getSession().jeton())
+                .subscribe(
+                        modele::setSalons,
+                        erreur -> vue.afficherErreur(erreur.getMessage())
+                );
     }
 
     public void creer(int nbMaxJoueur, int nbAi) {
@@ -38,7 +47,7 @@ public class SalonsControleur {
         Session session = sessionModele.getSession();
         proxy.creerSalon(new DemandeSalonDto(session.idJoueur(), nbMaxJoueur, nbAi), session.jeton())
                 .subscribe(
-                        salon -> entrer(salon, "créé"),
+                        this::entrer,
                         erreur -> vue.afficherErreur(erreur.getMessage())
                 );
     }
@@ -46,24 +55,12 @@ public class SalonsControleur {
     public void rejoindre(SalonDto salon) {
         proxy.rejoindreSalon(salon.idSalon(), sessionModele.getSession().jeton())
                 .subscribe(
-                        rejoint -> entrer(rejoint, "rejoint"),
+                        this::entrer,
                         erreur -> vue.afficherErreur(erreur.getMessage())
                 );
     }
 
-    private void entrer(SalonDto salon, String action) {
-        String suite = salon.idGame() == null
-                ? ", en attente d'autres joueurs"
-                : ", la partie " + salon.idGame() + " commence";
-        vue.afficherInfo("Salon " + salon.idSalon() + " " + action + suite);
-        chargerSalons();
-    }
-
-    private void chargerSalons() {
-        proxy.salons(sessionModele.getSession().jeton())
-                .subscribe(
-                        modele::setSalons,
-                        erreur -> vue.afficherErreur(erreur.getMessage())
-                );
+    private void entrer(SalonDto salon) {
+        Platform.runLater(() -> ouvrirPartie.accept(salon));
     }
 }
