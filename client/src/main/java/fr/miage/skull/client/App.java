@@ -1,10 +1,12 @@
 package fr.miage.skull.client;
 
+import fr.miage.skull.client.controleur.AdministrationControleur;
 import fr.miage.skull.client.controleur.BoutiqueControleur;
 import fr.miage.skull.client.controleur.ClassementControleur;
 import fr.miage.skull.client.controleur.ConnexionControleur;
 import fr.miage.skull.client.controleur.HistoriqueControleur;
 import fr.miage.skull.client.controleur.TableauDeBordControleur;
+import fr.miage.skull.client.modele.AdministrationModele;
 import fr.miage.skull.client.modele.BoutiqueModele;
 import fr.miage.skull.client.modele.ClassementModele;
 import fr.miage.skull.client.modele.HistoriqueModele;
@@ -12,6 +14,7 @@ import fr.miage.skull.client.modele.SessionModele;
 import fr.miage.skull.client.proxy.LadderProxy;
 import fr.miage.skull.client.proxy.MarketProxy;
 import fr.miage.skull.client.proxy.PlayerProxy;
+import fr.miage.skull.client.vues.AdministrationVue;
 import fr.miage.skull.client.vues.BoutiqueVue;
 import fr.miage.skull.client.vues.ClassementVue;
 import fr.miage.skull.client.vues.ConnexionVue;
@@ -68,7 +71,7 @@ public class App extends Application {
 
         HistoriqueModele historiqueModele = new HistoriqueModele();
         HistoriqueVue historiqueVue = new HistoriqueVue(historiqueModele);
-        new HistoriqueControleur(historiqueModele, sessionModele, ladderProxy, historiqueVue);
+        new HistoriqueControleur(historiqueModele, sessionModele, ladderProxy, playerProxy, historiqueVue);
         tableauDeBord.ajouterOnglet("Mon historique", historiqueVue);
 
         ClassementModele classementModele = new ClassementModele();
@@ -80,6 +83,13 @@ public class App extends Application {
         BoutiqueVue boutiqueVue = new BoutiqueVue(boutiqueModele);
         new BoutiqueControleur(boutiqueModele, sessionModele, marketProxy, boutiqueVue);
         tableauDeBord.ajouterOnglet("Boutique", boutiqueVue);
+
+        if (sessionModele.getSession().admin()) {
+            AdministrationModele administrationModele = new AdministrationModele();
+            AdministrationVue administrationVue = new AdministrationVue(administrationModele);
+            new AdministrationControleur(administrationModele, sessionModele, playerProxy, administrationVue);
+            tableauDeBord.ajouterOnglet("Administration", administrationVue);
+        }
 
         changerVue(tableauDeBord, "Skull - " + sessionModele.getSession().email());
     }

@@ -7,11 +7,14 @@ import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -52,13 +55,34 @@ public class HistoriqueVue extends BorderPane {
         Button rafraichir = new Button("Rafraîchir");
         rafraichir.setOnAction(e -> controleur.charger());
 
-        VBox contenu = new VBox(10, table, rafraichir, message);
+        TextField idSignale = new TextField();
+        idSignale.setPromptText("id du joueur");
+        idSignale.setPrefWidth(110);
+        TextField raison = new TextField();
+        raison.setPromptText("raison");
+        HBox.setHgrow(raison, Priority.ALWAYS);
+        Button signaler = new Button("Signaler");
+        signaler.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        signaler.setOnAction(e -> controleur.signaler(
+                table.getSelectionModel().getSelectedItem(), idSignale.getText(), raison.getText()));
+        HBox signalement = new HBox(10, new Label("Signaler un joueur de la partie sélectionnée :"),
+                idSignale, raison, signaler);
+        signalement.setAlignment(Pos.CENTER_LEFT);
+
+        VBox contenu = new VBox(10, table, rafraichir, signalement, message);
         contenu.setPadding(new Insets(10));
         setCenter(contenu);
     }
 
     public void setControleur(HistoriqueControleur controleur) {
         this.controleur = controleur;
+    }
+
+    public void afficherInfo(String texte) {
+        Platform.runLater(() -> {
+            message.setStyle("-fx-text-fill: -couleur-info;");
+            message.setText(texte);
+        });
     }
 
     public void afficherErreur(String texte) {
