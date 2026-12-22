@@ -47,6 +47,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -178,7 +179,7 @@ class GameServiceControllerTest {
     void joinGameRetourne200EtLEtatDeLaPartie() throws Exception {
         when(gameEngineService.rejoindrePartie(GAME_ID, ALICE, "alice", 3L)).thenReturn(ETAT);
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
                 .andExpect(status().isOk())
@@ -189,7 +190,7 @@ class GameServiceControllerTest {
 
     @Test
     void joinGameRetourne400SiLeUsernameEstVide() throws Exception {
-        mockMvc.perform(post(BASE + "/5/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \" \", \"skinId\": 3}"))
                 .andExpect(status().isBadRequest());
@@ -199,7 +200,7 @@ class GameServiceControllerTest {
 
     @Test
     void joinGameRetourne400SiLIdDeLaPartieNEstPasNumerique() throws Exception {
-        mockMvc.perform(post(BASE + "/abc/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/abc/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
                 .andExpect(status().isBadRequest());
@@ -211,7 +212,7 @@ class GameServiceControllerTest {
     void joinGameRetourne400SiLaPartieEstInconnue() throws Exception {
         when(gameEngineService.rejoindrePartie(GAME_ID, ALICE, "alice", 3L)).thenThrow(new GameNotFoundException());
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
                 .andExpect(status().isBadRequest());
@@ -221,7 +222,7 @@ class GameServiceControllerTest {
     void joinGameRetourne409SiLaPartieEstPleine() throws Exception {
         when(gameEngineService.rejoindrePartie(GAME_ID, ALICE, "alice", 3L)).thenThrow(new PartiePleineException());
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
                 .andExpect(status().isConflict());
@@ -231,7 +232,7 @@ class GameServiceControllerTest {
     void joinGameRetourne409SiLaPartieADejaCommence() throws Exception {
         when(gameEngineService.rejoindrePartie(GAME_ID, ALICE, "alice", 3L)).thenThrow(new PartieDejaCommenceeException());
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
                 .andExpect(status().isConflict());
@@ -241,7 +242,7 @@ class GameServiceControllerTest {
     void joinGameRetourne409SiLeJoueurEstDejaDansLaPartie() throws Exception {
         when(gameEngineService.rejoindrePartie(GAME_ID, ALICE, "alice", 3L)).thenThrow(new JoueurDejaDansPartieException());
 
-        mockMvc.perform(post(BASE + "/5/joindre").with(ALICE_CONNECTEE)
+        mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
                 .andExpect(status().isConflict());
@@ -393,25 +394,5 @@ class GameServiceControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(PLACER_FLEUR)))
                 .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void signalerRetourne400SiLaRaisonEstVide() throws Exception {
-        mockMvc.perform(post(BASE + "/5/signaler").with(ALICE_CONNECTEE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurSignalerId\": 2, \"gameId\": 5, \"raisonSignalement\": \"\"}"))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(gameEngineService);
-    }
-
-    @Test
-    void signalerRetourne400SiLeJoueurSignaleNEstPasValide() throws Exception {
-        mockMvc.perform(post(BASE + "/5/signaler").with(ALICE_CONNECTEE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurSignalerId\": 0, \"gameId\": 5, \"raisonSignalement\": \"triche\"}"))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(gameEngineService);
     }
 }
