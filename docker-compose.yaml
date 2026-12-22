@@ -44,6 +44,7 @@ services:
       - "8083:8083"
     environment:
       JWT_SECRET: rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=
+      TZ: Europe/Paris
       SKULL_LADDER_DB_PATH: /app/data/ladder.db
       SKULL_LADDER_SQL_INIT: always # crée les tables au démarrage
     volumes:
