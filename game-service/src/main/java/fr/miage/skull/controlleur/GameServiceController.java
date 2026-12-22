@@ -4,7 +4,6 @@ import fr.miage.skull.CoupDTO;
 import fr.miage.skull.CreerPartieDTO;
 import fr.miage.skull.GameStateDTO;
 import fr.miage.skull.RejoindrePartieDTO;
-import fr.miage.skull.SignalementDTO;
 import fr.miage.skull.exception.*;
 import fr.miage.skull.service.GameEngineService;
 import jakarta.validation.Valid;
@@ -26,14 +25,14 @@ public class GameServiceController {
 
     @PostMapping
     public ResponseEntity<GameStateDTO> createGame(@AuthenticationPrincipal JoueurAuthentifie joueur,
-                                                  @Valid @RequestBody CreerPartieDTO creerPartieDTO)
+                                                   @Valid @RequestBody CreerPartieDTO creerPartieDTO)
             throws ConfigurationPartieInvalideException, DebutDeLaPartieImpossibleException {
         GameStateDTO etat = gameEngineService.creerPartie(joueur.idJoueur().intValue(), creerPartieDTO.username(),
                 creerPartieDTO.skinId(), creerPartieDTO.nbJoueursMax(), creerPartieDTO.nbIA());
         return ResponseEntity.status(HttpStatus.CREATED).body(etat);
     }
 
-    @PutMapping("/{gameId}/join")
+    @PutMapping("/{gameId}/players/me")
     public ResponseEntity<GameStateDTO> joinGame(@AuthenticationPrincipal JoueurAuthentifie joueur,
                                                  @PathVariable Long gameId,
                                                  @Valid @RequestBody RejoindrePartieDTO rejoindrePartieDTO)
@@ -42,7 +41,7 @@ public class GameServiceController {
                 rejoindrePartieDTO.username(), rejoindrePartieDTO.skinId()));
     }
 
-    @GetMapping("/{gameId}/etat")
+    @GetMapping("/{gameId}")
     public ResponseEntity<GameStateDTO> getGameState(@AuthenticationPrincipal JoueurAuthentifie joueur,
                                                      @PathVariable Long gameId) throws GameNotFoundException {
         return ResponseEntity.ok(gameEngineService.getEtat(gameId, joueur.idJoueur().intValue()));
