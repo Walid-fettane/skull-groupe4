@@ -1,0 +1,284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Skull - LadderService",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8083"
+    }
+  ],
+  "paths": {
+    "/api/v1/historique/games": {
+      "post": {
+        "tags": [
+          "ladder"
+        ],
+        "operationId": "enregistrerFinPartie",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinPartieDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartieDetailDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "409": {
+            "description": "Conflit"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ladder": {
+      "get": {
+        "tags": [
+          "ladder"
+        ],
+        "operationId": "getLeaderboard",
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JoueurStatsDTO"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/historique/{joueurId}": {
+      "get": {
+        "tags": [
+          "ladder"
+        ],
+        "operationId": "getPlayerHistory",
+        "parameters": [
+          {
+            "name": "joueurId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/historique/games/{gamesid}": {
+      "get": {
+        "tags": [
+          "ladder"
+        ],
+        "operationId": "getGameHistory",
+        "parameters": [
+          {
+            "name": "gamesid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FinPartieDTO": {
+        "type": "object",
+        "properties": {
+          "gameServiceId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idSalon": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParticipantDTO"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "gameServiceId",
+          "idSalon",
+          "participants"
+        ]
+      },
+      "ParticipantDTO": {
+        "type": "object",
+        "properties": {
+          "idJoueur": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "tuilesRestantes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 4,
+            "minimum": 0
+          },
+          "vainqueur": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "idJoueur"
+        ]
+      },
+      "PartieDetailDTO": {
+        "type": "object",
+        "properties": {
+          "idPartie": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dateFin": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParticipantDTO"
+            }
+          }
+        }
+      },
+      "JoueurStatsDTO": {
+        "type": "object",
+        "properties": {
+          "idJoueur": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nbVictoires": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nbPartieJouees": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ratioVictoires": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "jeton": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

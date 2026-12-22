@@ -1,0 +1,312 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Skull - MarketService",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8084"
+    }
+  ],
+  "paths": {
+    "/api/v1/achats": {
+      "post": {
+        "tags": [
+          "achat-controleur"
+        ],
+        "operationId": "commencerAchat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeAchatDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchatDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Conflit"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/achats/{idAchat}/validations": {
+      "post": {
+        "tags": [
+          "achat-controleur"
+        ],
+        "operationId": "validerAchat",
+        "parameters": [
+          {
+            "name": "idAchat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReponseCalculDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchatDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Conflit"
+          },
+          "422": {
+            "description": "Règle non respectée",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchatDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/apparences": {
+      "get": {
+        "tags": [
+          "apparence-controleur"
+        ],
+        "operationId": "getApparences",
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DISPONIBLE",
+                "VERROUILLEE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApparenceDTO"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/apparences/{idApparence}": {
+      "get": {
+        "tags": [
+          "apparence-controleur"
+        ],
+        "operationId": "getApparence",
+        "parameters": [
+          {
+            "name": "idApparence",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApparenceDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DemandeAchatDTO": {
+        "type": "object",
+        "properties": {
+          "idApparence": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "idApparence"
+        ]
+      },
+      "AchatDTO": {
+        "type": "object",
+        "properties": {
+          "idAchat": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idApparence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "EN_ATTENTE",
+              "VALIDE",
+              "ECHOUE"
+            ]
+          }
+        }
+      },
+      "ReponseCalculDTO": {
+        "type": "object",
+        "properties": {
+          "reponse": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "reponse"
+        ]
+      },
+      "ApparenceDTO": {
+        "type": "object",
+        "properties": {
+          "idApparence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "culture": {
+            "type": "string"
+          },
+          "imageFleur": {
+            "type": "string"
+          },
+          "imageCrane": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "DISPONIBLE",
+              "VERROUILLEE"
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "jeton": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

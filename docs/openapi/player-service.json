@@ -1,0 +1,414 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Skull - PlayerService",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8081"
+    }
+  ],
+  "paths": {
+    "/api/v1/signalements": {
+      "post": {
+        "tags": [
+          "signalement-controleur"
+        ],
+        "operationId": "signaler",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalementJoueurDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalementJoueurDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Conflit"
+          },
+          "422": {
+            "description": "Règle non respectée"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/joueurs": {
+      "post": {
+        "tags": [
+          "joueur-controleur"
+        ],
+        "operationId": "inscrire",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InscriptionDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoueurDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "409": {
+            "description": "Conflit"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth-controleur"
+        ],
+        "operationId": "connexion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnexionDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/joueurs/{idJoueur}": {
+      "patch": {
+        "tags": [
+          "admin-controleur"
+        ],
+        "operationId": "changerStatut",
+        "parameters": [
+          {
+            "name": "idJoueur",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatutDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoueurDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "422": {
+            "description": "Règle non respectée"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/joueurs/{idJoueur}": {
+      "get": {
+        "tags": [
+          "joueur-controleur"
+        ],
+        "operationId": "getJoueur",
+        "parameters": [
+          {
+            "name": "idJoueur",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoueurDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/signalements": {
+      "get": {
+        "tags": [
+          "admin-controleur"
+        ],
+        "operationId": "getSignalements",
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EN_ATTENTE",
+                "TRAITE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SignalementJoueurDTO"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SignalementJoueurDTO": {
+        "type": "object",
+        "properties": {
+          "idSignalement": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idJoueurSignale": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idPartie": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "raison": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "EN_ATTENTE",
+              "TRAITE"
+            ]
+          }
+        },
+        "required": [
+          "idJoueurSignale",
+          "idPartie",
+          "raison"
+        ]
+      },
+      "InscriptionDTO": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "motDePasse": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "motDePasse"
+        ]
+      },
+      "JoueurDTO": {
+        "type": "object",
+        "properties": {
+          "idJoueur": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "JOUEUR",
+              "ADMIN"
+            ]
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "ACTIF",
+              "BANNI"
+            ]
+          },
+          "dateInscription": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ConnexionDTO": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "motDePasse": {
+            "type": "string"
+          }
+        }
+      },
+      "StatutDTO": {
+        "type": "object",
+        "properties": {
+          "statut": {
+            "type": "string",
+            "enum": [
+              "ACTIF",
+              "BANNI"
+            ]
+          }
+        },
+        "required": [
+          "statut"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "jeton": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
