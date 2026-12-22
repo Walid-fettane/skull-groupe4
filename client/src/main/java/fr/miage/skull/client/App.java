@@ -5,13 +5,16 @@ import fr.miage.skull.client.controleur.BoutiqueControleur;
 import fr.miage.skull.client.controleur.ClassementControleur;
 import fr.miage.skull.client.controleur.ConnexionControleur;
 import fr.miage.skull.client.controleur.HistoriqueControleur;
+import fr.miage.skull.client.controleur.SalonsControleur;
 import fr.miage.skull.client.controleur.TableauDeBordControleur;
 import fr.miage.skull.client.modele.AdministrationModele;
 import fr.miage.skull.client.modele.BoutiqueModele;
 import fr.miage.skull.client.modele.ClassementModele;
 import fr.miage.skull.client.modele.HistoriqueModele;
+import fr.miage.skull.client.modele.SalonsModele;
 import fr.miage.skull.client.modele.SessionModele;
 import fr.miage.skull.client.proxy.LadderProxy;
+import fr.miage.skull.client.proxy.GameProxy;
 import fr.miage.skull.client.proxy.MarketProxy;
 import fr.miage.skull.client.proxy.PlayerProxy;
 import fr.miage.skull.client.vues.AdministrationVue;
@@ -19,6 +22,7 @@ import fr.miage.skull.client.vues.BoutiqueVue;
 import fr.miage.skull.client.vues.ClassementVue;
 import fr.miage.skull.client.vues.ConnexionVue;
 import fr.miage.skull.client.vues.HistoriqueVue;
+import fr.miage.skull.client.vues.SalonsVue;
 import fr.miage.skull.client.vues.TableauDeBordVue;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -34,6 +38,7 @@ public class App extends Application {
     private PlayerProxy playerProxy;
     private LadderProxy ladderProxy;
     private MarketProxy marketProxy;
+    private GameProxy gameProxy;
 
     @Override
     public void start(Stage stage) {
@@ -41,6 +46,7 @@ public class App extends Application {
         playerProxy = new PlayerProxy(adresse("skull.player.url", "SKULL_PLAYER_URL", "http://localhost:8081"));
         ladderProxy = new LadderProxy(adresse("skull.ladder.url", "SKULL_LADDER_URL", "http://localhost:8083"));
         marketProxy = new MarketProxy(adresse("skull.market.url", "SKULL_MARKET_URL", "http://localhost:8084"));
+        gameProxy = new GameProxy(adresse("skull.game.url", "SKULL_GAME_URL", "http://localhost:8082"));
         sessionModele = new SessionModele();
         sessionModele.addPropertyChangeListener(evt -> Platform.runLater(this::afficherEcranCourant));
 
@@ -68,6 +74,11 @@ public class App extends Application {
     private void afficherTableauDeBord() {
         TableauDeBordVue tableauDeBord = new TableauDeBordVue();
         new TableauDeBordControleur(sessionModele, tableauDeBord);
+
+        SalonsModele salonsModele = new SalonsModele();
+        SalonsVue salonsVue = new SalonsVue(salonsModele);
+        new SalonsControleur(salonsModele, sessionModele, gameProxy, salonsVue);
+        tableauDeBord.ajouterOnglet("Parties", salonsVue);
 
         HistoriqueModele historiqueModele = new HistoriqueModele();
         HistoriqueVue historiqueVue = new HistoriqueVue(historiqueModele);
