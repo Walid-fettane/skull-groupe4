@@ -43,13 +43,13 @@ public class SalonController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdSalon);
     }
 
-    @PostMapping("/{id}/joindre")
+    @PutMapping("/{id}/players/me")
     public ResponseEntity<SalonDTO> joindreSalon (@PathVariable Long id, @AuthenticationPrincipal JoueurAuthentifie joueur)
             throws ConfigurationPartieInvalideException, DebutDeLaPartieImpossibleException, GameNotFoundException {
         return ResponseEntity.ok(salonService.joindreSalon(id, joueur.idJoueur()));
     }
 
-    @DeleteMapping("/{id}/quitter")
+    @DeleteMapping("/{id}/players/me")
     public ResponseEntity<?> quitterSalon(@PathVariable Long id, @AuthenticationPrincipal JoueurAuthentifie joueur) {
         boolean remplaceParAI= salonService.quitterSalon(id, joueur.idJoueur());
         if(remplaceParAI){
