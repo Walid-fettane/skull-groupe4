@@ -421,17 +421,15 @@ public class SalonServiceTest {
         assertThat(salon.getNbAi()).isEqualTo(3);
         verify(salonRepository, never()).delete(any(Salon.class));
     }
+
+    @Test
+    void quitterSalonDontLaPartieEstLanceePrevientLeMoteurDeJeu() {
+        Salon salon = creerSalon(ID_SALON, 3, 0, PLEIN, JOUEUR_2, JOUEUR_3);
+        salon.setIdGame(ID_GAME);
+        when(salonRepository.findById(ID_SALON)).thenReturn(Optional.of(salon));
+
+        salonService.quitterSalon(ID_SALON, JOUEUR_2);
+
+        verify(gameEngineService).quitterPartie(ID_GAME, JOUEUR_2.intValue());
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

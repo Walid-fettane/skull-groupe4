@@ -77,7 +77,18 @@ public class GameEngineService {
             throw new GameNotFoundException();
         }
 
-        return game.get().getEtatPourJoueurId(playerId);
+        GameStateDTO etat = game.get().getEtatPourJoueurId(playerId);
+        enregistrerSiPartieTerminee(game.get());
+        return etat;
+    }
+
+    public void quitterPartie(long gameId, int playerId) {
+        Game game = games.get(gameId);
+        if (game == null) {
+            return;
+        }
+        game.quitter(playerId);
+        enregistrerSiPartieTerminee(game);
     }
 
     public GameStateDTO jouerCoup(long gameId, int playerId, CoupDTO coup) throws GameNotFoundException, JoueurElimineException, DejaRevelerSesDisquesException {
