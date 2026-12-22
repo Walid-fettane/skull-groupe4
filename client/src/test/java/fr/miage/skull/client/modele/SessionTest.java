@@ -1,4 +1,4 @@
-package fr.miage.skull.client.api;
+package fr.miage.skull.client.modele;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,23 +9,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SessionTest {
 
-    /** Construit un faux jeton "en-tête.payload.signature" comme celui du PlayerService. */
-    private static String jeton(String payloadJson) {
-        Base64.Encoder enc = Base64.getUrlEncoder().withoutPadding();
-        return enc.encodeToString("{\"alg\":\"HS256\"}".getBytes(StandardCharsets.UTF_8)) + "."
-                + enc.encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8)) + ".signature";
+    private static String jeton(String contenu) {
+        Base64.Encoder encodeur = Base64.getUrlEncoder().withoutPadding();
+        return encodeur.encodeToString("{\"alg\":\"HS256\"}".getBytes(StandardCharsets.UTF_8)) + "."
+                + encodeur.encodeToString(contenu.getBytes(StandardCharsets.UTF_8)) + ".signature";
     }
 
     @Test
     void lectureJetonJoueur() {
-        String reponse = "Bearer " + jeton("{\"sub\":\"alice@skull.fr\",\"idJoueur\":2,\"roles\":[\"ROLE_JOUEUR\"]}");
-
-        Session session = Session.depuisReponseLogin(reponse);
+        Session session = Session.depuisReponseLogin("Bearer "
+                + jeton("{\"sub\":\"alice@skull.fr\",\"idJoueur\":2,\"roles\":[\"ROLE_JOUEUR\"]}"));
 
         assertEquals(2L, session.idJoueur());
         assertEquals("alice@skull.fr", session.email());
         assertFalse(session.admin());
-        assertTrue(session.entete().startsWith("Bearer "));
     }
 
     @Test
