@@ -153,7 +153,7 @@ public class GameExceptionHandler {
 
     @ExceptionHandler(GameNotFoundException.class)
     public ProblemDetail handleGameNotFoundException(GameNotFoundException e){
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Aucune partie n'existe pour cette id");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Aucune partie n'existe pour cette id");
     }
 
     @ExceptionHandler(JoueurSignalePasDansLaPartie.class)
