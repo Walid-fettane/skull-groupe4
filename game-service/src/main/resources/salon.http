@@ -7,10 +7,10 @@ Content-Type: application/json
 {"idCreateur": 1, "nbMaxJoueur": 3, "nbAi": 1}
 
 ### 2. Le joueur 2 deja present
-POST http://localhost:8082/api/v1/salons/3/joindre?idJoueur=1
+PUT http://localhost:8082/api/v1/salons/3/players/me
 
 ### 3. Tenter de faire rejoindre le joueur 2
-POST http://localhost:8082/api/v1/salons/3/joindre?idJoueur=2
+PUT http://localhost:8082/api/v1/salons/3/players/me
 
 ### 4. Vérifier la liste des salons disponibles(normalement 1 seul en cours)
 GET http://localhost:8082/api/v1/salons

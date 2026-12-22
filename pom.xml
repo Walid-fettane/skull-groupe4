@@ -32,7 +32,6 @@
         <springdoc.version>3.2.0</springdoc.version>
         <sqlite-jdbc.version>3.49.1.0</sqlite-jdbc.version>
         <javafx.version>21.0.6</javafx.version>
-        <jackson2.version>2.19.2</jackson2.version>
     </properties>
 
     <dependencyManagement>

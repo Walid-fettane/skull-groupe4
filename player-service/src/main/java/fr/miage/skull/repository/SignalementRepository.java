@@ -7,5 +7,6 @@ import java.util.List;
 
 public interface SignalementRepository extends JpaRepository<Signalement, Long> {
     List<Signalement> findByStatut(StatutSignalement statut);
+    List<Signalement> findBySignaleIdAndStatut(Long idSignale, StatutSignalement statut);
     boolean existsBySignaleurIdAndSignaleIdAndIdPartie(Long idSignaleur, Long idSignale, Long idPartie);
 }
