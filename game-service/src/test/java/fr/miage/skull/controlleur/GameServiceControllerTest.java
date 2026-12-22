@@ -209,13 +209,13 @@ class GameServiceControllerTest {
     }
 
     @Test
-    void joinGameRetourne400SiLaPartieEstInconnue() throws Exception {
+    void joinGameRetourne404SiLaPartieEstInconnue() throws Exception {
         when(gameEngineService.rejoindrePartie(GAME_ID, ALICE, "alice", 3L)).thenThrow(new GameNotFoundException());
 
         mockMvc.perform(put(BASE + "/5/players/me").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\", \"skinId\": 3}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -260,11 +260,11 @@ class GameServiceControllerTest {
     }
 
     @Test
-    void getGameStateRetourne400SiLaPartieEstInconnue() throws Exception {
+    void getGameStateRetourne404SiLaPartieEstInconnue() throws Exception {
         when(gameEngineService.getEtat(GAME_ID, ALICE)).thenThrow(new GameNotFoundException());
 
         mockMvc.perform(get(BASE + "/5").with(ALICE_CONNECTEE))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -387,12 +387,12 @@ class GameServiceControllerTest {
     }
 
     @Test
-    void playMoveRetourne400SiLaPartieEstInconnue() throws Exception {
+    void playMoveRetourne404SiLaPartieEstInconnue() throws Exception {
         when(gameEngineService.jouerCoup(eq(GAME_ID), eq(ALICE), any())).thenThrow(new GameNotFoundException());
 
         mockMvc.perform(post(BASE + "/5/moves").with(ALICE_CONNECTEE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(PLACER_FLEUR)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
     }
 }

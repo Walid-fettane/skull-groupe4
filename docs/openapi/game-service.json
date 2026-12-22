@@ -1,0 +1,700 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Skull - GameService",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8082"
+    }
+  ],
+  "paths": {
+    "/api/v1/salons/{id}/players/me": {
+      "put": {
+        "tags": [
+          "salon-controller"
+        ],
+        "operationId": "joindreSalon",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalonDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Conflit"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "salon-controller"
+        ],
+        "operationId": "quitterSalon",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Aucun contenu"
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/games/{gameId}/players/me": {
+      "put": {
+        "tags": [
+          "game-service-controller"
+        ],
+        "operationId": "joinGame",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejoindrePartieDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Conflit"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/salons": {
+      "get": {
+        "tags": [
+          "salon-controller"
+        ],
+        "operationId": "getAllSalons",
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalonDTO"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "salon-controller"
+        ],
+        "operationId": "createSalon",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalonDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalonDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/games": {
+      "post": {
+        "tags": [
+          "game-service-controller"
+        ],
+        "operationId": "createGame",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreerPartieDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/games/{gameId}/moves": {
+      "post": {
+        "tags": [
+          "game-service-controller"
+        ],
+        "operationId": "playMove",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoupDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Conflit"
+          },
+          "422": {
+            "description": "Règle non respectée"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/salons/{id}": {
+      "get": {
+        "tags": [
+          "salon-controller"
+        ],
+        "operationId": "getSalonById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalonDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    },
+    "/api/v1/games/{gameId}": {
+      "get": {
+        "tags": [
+          "game-service-controller"
+        ],
+        "operationId": "getGameState",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Introuvable"
+          }
+        },
+        "security": [
+          {
+            "jeton": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SalonDTO": {
+        "type": "object",
+        "properties": {
+          "idSalon": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idCreateur": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nbMaxJoueur": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 6,
+            "minimum": 3
+          },
+          "nbAi": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string"
+          },
+          "idGame": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "idCreateur"
+        ]
+      },
+      "RejoindrePartieDTO": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skinId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "DisqueDTO": {
+        "type": "object",
+        "properties": {
+          "disquePosition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "disqueType": {
+            "type": "string",
+            "enum": [
+              "FLEUR",
+              "SKULL"
+            ]
+          },
+          "revele": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DisqueFinChallengeDTO": {
+        "type": "object",
+        "properties": {
+          "disques": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DisqueDTO"
+            }
+          }
+        }
+      },
+      "GameStateDTO": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "EN_ATTENTE_DE_JOUEURS",
+              "EN_COURS",
+              "TERMINE"
+            ]
+          },
+          "statusCoup": {
+            "type": "string",
+            "enum": [
+              "PLACEMENT",
+              "ENCHERE",
+              "FIN_CHALLENGE",
+              "REVELATION"
+            ]
+          },
+          "coupNumero": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idJoueurCourant": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "enchereEnCours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mesDisques": {
+            "$ref": "#/components/schemas/MesDisquesDTO"
+          },
+          "dFinChallengeDTO": {
+            "$ref": "#/components/schemas/DisqueFinChallengeDTO"
+          },
+          "playerGames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerGameDTO"
+            }
+          },
+          "vainqueurId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "gameId",
+          "mesDisques",
+          "playerGames",
+          "status"
+        ]
+      },
+      "MesDisquesDTO": {
+        "type": "object",
+        "properties": {
+          "nbDisquesEnMain": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 4
+          },
+          "possedeSkull": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlayerGameDTO": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skinId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "disqueMain": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 4
+          },
+          "disques": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisqueDTO"
+            }
+          },
+          "manchesGagnees": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 2
+          }
+        },
+        "required": [
+          "disques",
+          "playerId",
+          "username"
+        ]
+      },
+      "CreerPartieDTO": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skinId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nbJoueursMax": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 6,
+            "minimum": 3
+          },
+          "nbIA": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "CoupDTO": {
+        "type": "object",
+        "properties": {
+          "coupType": {
+            "type": "string",
+            "enum": [
+              "PLACER_DISQUE",
+              "ENCHERIR",
+              "ENCHERE_PASSE",
+              "REVELER",
+              "CHOIX_DISQUE_A_ENLEVER"
+            ]
+          },
+          "disqueType": {
+            "type": "string",
+            "enum": [
+              "FLEUR",
+              "SKULL"
+            ]
+          },
+          "slotDisque": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encherirNb": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "revelerPlayerId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "coupType"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "jeton": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
