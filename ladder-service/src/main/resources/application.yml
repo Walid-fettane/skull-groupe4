@@ -2,7 +2,7 @@ spring:
   application:
     name: ladder-service
   datasource:
-    url: jdbc:sqlite:${SKULL_LADDER_DB_PATH:ladder-service/src/main/resources/ladder.db}
+    url: "jdbc:sqlite:${SKULL_LADDER_DB_PATH:ladder-service/src/main/resources/ladder.db}?date_class=TEXT&date_string_format=yyyy-MM-dd HH:mm:ss.SSS"
     driver-class-name: org.sqlite.JDBC
   sql:
     init:
@@ -23,4 +23,4 @@ server:
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET}
+      secret-key: ${JWT_SECRET:rzxIEPfTi6x+YObS0I7laV8xTPu8UwLfoGQYpWa0k+k=}
